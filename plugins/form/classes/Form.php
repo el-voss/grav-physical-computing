@@ -60,6 +60,7 @@ class Form implements FormInterface, ArrayAccess
     }
     use FormTrait {
         FormTrait::reset as private traitReset;
+        FormTrait::setUniqueId as private traitSetUniqueId;
         FormTrait::doSerialize as private doTraitSerialize;
         FormTrait::doUnserialize as private doTraitUnserialize;
     }
@@ -286,6 +287,23 @@ class Form implements FormInterface, ArrayAccess
     }
 
     /**
+     * A posted `__unique_form_id__` (or the remembered-state URL parameter) ends up in the form flash
+     * folder path, and PHP 8.6 filesystem functions throw a ValueError on a NUL byte, so a unique id
+     * with one is ignored and the form keeps its current id.
+     *
+     * @param string $uniqueId
+     * @return void
+     */
+    public function setUniqueId(string $uniqueId): void
+    {
+        if (strpos($uniqueId, "\0") !== false) {
+            return;
+        }
+
+        $this->traitSetUniqueId($uniqueId);
+    }
+
+    /**
      * @param string $name
      * @param mixed|null $default
      * @param string|null $separator
@@ -302,7 +320,7 @@ class Form implements FormInterface, ArrayAccess
             case 'action':
             case 'data':
             case 'files':
-            case 'errors';
+            case 'errors':
             case 'fields':
             case 'blueprint':
             case 'page':
@@ -575,7 +593,7 @@ class Form implements FormInterface, ArrayAccess
         $config = $grav['config'];
 
         $schemaSettings = $this->getBlueprint()->schema()->getProperty($name);
-        $isDeclared = is_array($schemaSettings) && ($schemaSettings['type'] ?? null) === 'file';
+        $isDeclared = is_array($schemaSettings) && in_array($schemaSettings['type'] ?? null, ['file', 'filepond'], true);
         $settings = (object) array_merge(
             ['destination' => $config->get('plugins.form.files.destination', 'self@'),
                 'avoid_overwriting' => $config->get('plugins.form.files.avoid_overwriting', false),
@@ -727,6 +745,19 @@ class Form implements FormInterface, ArrayAccess
         $destination = $settings->destination;
         if (!$locator->isStream($destination)) {
             $destination = $this->getPagePathFromToken(Folder::getRelativePath(rtrim($settings->destination, '/')));
+        }
+
+        // The destination is set by whoever edits the page and the file comes from
+        // whoever submits the form, so keep it inside user/, cache/ or tmp/ and out of
+        // every folder Twig loads templates from.
+        if (!static::isAllowedUploadFolder((string) $destination)) {
+            $grav['log']->warning(sprintf('Form upload refused: destination "%s" is outside user/, cache/ and tmp/, or in a folder uploads may not go', $settings->destination));
+
+            return [
+                'status'  => 'error',
+                'message' => sprintf($language->translate('PLUGIN_FORM.FILEUPLOAD_UNABLE_TO_UPLOAD', null),
+                    $filename, 'Destination not allowed')
+            ];
         }
 
         // Handle conflicting name if needed
@@ -1032,9 +1063,14 @@ class Form implements FormInterface, ArrayAccess
         $process = $this->items['process'] ?? [];
         $legacyUploads = !isset($process['upload']) || $process['upload'] !== true;
 
+        // Uploaded files are only saved to their destination once the captcha has passed,
+        // so a submission the captcha refuses can't leave files behind. They are saved
+        // just before the first action that isn't a captcha check, which is still before
+        // anything (save, email, a plugin's action) that needs them.
+        $copyPending = $legacyUploads;
+        $stopped = false;
         if ($legacyUploads) {
             $this->legacyUploads();
-            $this->copyFiles();
         }
 
         if (is_array($process)) {
@@ -1063,6 +1099,11 @@ class Form implements FormInterface, ArrayAccess
                     continue;
                 }
 
+                if ($copyPending && !in_array($action, CaptchaManager::PROCESS_ACTIONS, true)) {
+                    $this->copyFiles();
+                    $copyPending = false;
+                }
+
                 $event = new Event(['form' => $this, 'action' => $action, 'params' => $data]);
                 $grav->fireEvent('onFormProcessed', $event);
 
@@ -1071,9 +1112,14 @@ class Form implements FormInterface, ArrayAccess
                     $redirect_code = $event['redirect_code'];
                 }
                 if ($event->isPropagationStopped()) {
+                    $stopped = true;
                     break;
                 }
             }
+        }
+
+        if ($copyPending && !$stopped) {
+            $this->copyFiles();
         }
 
         $this->getFlash()->delete();
@@ -1143,7 +1189,20 @@ class Form implements FormInterface, ArrayAccess
                 $filesystem = Filesystem::getInstance();
                 $folder = $filesystem->dirname($destination);
 
-                if (!is_dir($folder) && !@mkdir($folder, 0777, true) && !is_dir($folder)) {
+                // Some streams can't be written through, user:// among them, so save
+                // to the real folder the stream points to.
+                /** @var UniformResourceLocator $locator */
+                $locator = Grav::instance()['locator'];
+                if ($locator->isStream($folder)) {
+                    $resolved = (string) $locator->findResource($folder, true, true);
+                    if ($resolved !== '') {
+                        $destination = $resolved . '/' . $filesystem->basename($destination);
+                        $folder = $resolved;
+                    }
+                }
+
+                if (!static::isAllowedUploadFolder($folder)
+                    || (!is_dir($folder) && !@mkdir($folder, 0777, true) && !is_dir($folder))) {
                     $grav = Grav::instance();
                     throw new RuntimeException(sprintf($grav['language']->translate('PLUGIN_FORM.FILEUPLOAD_UNABLE_TO_MOVE', null, true), '"' . $upload->getClientFilename() . '"', $destination));
                 }
@@ -1381,6 +1440,153 @@ class Form implements FormInterface, ArrayAccess
         $head = ltrim(static::readHead($file), "\xEF\xBB\xBF\xFE\xFF\0 \t\r\n\f");
 
         return $head !== '' && $head[0] === '<';
+    }
+
+    /**
+     * Can a form upload be stored in this folder? Only inside user/, cache/ or tmp/,
+     * and never in a folder Twig loads templates from (every file there is template
+     * code, whatever its extension, and a theme template can include it by name), nor
+     * in the configuration, environment, account, theme, plugin or blueprint folders,
+     * nor in the cache and tmp folders Grav loads compiled code or saved state from.
+     *
+     * @param string $folder A path relative to the Grav root, an absolute path or a stream.
+     * @return bool
+     */
+    public static function isAllowedUploadFolder(string $folder): bool
+    {
+        $grav = Grav::instance();
+
+        /** @var UniformResourceLocator $locator */
+        $locator = $grav['locator'];
+
+        try {
+            if ($locator->isStream($folder)) {
+                $folder = (string) $locator->findResource($folder, true, true);
+            }
+            $user = (string) $locator->findResource('user://', true);
+            $scratch = array_values(array_filter([
+                (string) $locator->findResource('cache://', true, true),
+                (string) $locator->findResource('tmp://', true, true),
+            ]));
+
+            $twig = $grav['twig'];
+            $twig->init();
+            $templates = (array) $twig->twig_paths;
+            $loader = $twig->loader();
+            foreach ($loader->getNamespaces() as $namespace) {
+                $templates = array_merge($templates, $loader->getPaths($namespace));
+            }
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        return static::uploadFolderAllowed($folder, $user, $templates, $scratch);
+    }
+
+    /**
+     * The check behind {@see isAllowedUploadFolder()}, on paths given to it.
+     *
+     * @param string $folder
+     * @param string $userRoot
+     * @param array $templatePaths
+     * @param array $scratchRoots The cache and tmp folders.
+     * @return bool
+     */
+    public static function uploadFolderAllowed(string $folder, string $userRoot, array $templatePaths, array $scratchRoots = []): bool
+    {
+        $folder = static::normalizeFolder($folder);
+        if ($folder === '' || static::inTemplateFolder($folder, $templatePaths)) {
+            return false;
+        }
+
+        foreach ($scratchRoots as $root) {
+            $root = is_string($root) ? static::normalizeFolder($root) : '';
+            if ($root === '' || !str_starts_with($folder, $root . '/')) {
+                continue;
+            }
+
+            // Folders Grav loads compiled PHP, cached objects and saved form state from.
+            return !preg_match('#^(?:compiled|twig|doctrine|forms)(?:/|$)#', substr($folder, strlen($root) + 1));
+        }
+
+        $userRoot = static::normalizeFolder($userRoot);
+        if ($userRoot === '' || !str_starts_with($folder, $userRoot . '/')) {
+            return false;
+        }
+
+        $relative = substr($folder, strlen($userRoot) + 1);
+
+        // Folders Grav reads configuration, environments and accounts from.
+        if (preg_match('#^(?:config|env|accounts)(?:/|$)#', $relative)) {
+            return false;
+        }
+
+        // Folders Grav loads code, templates and blueprints from: every theme and plugin, enabled or not.
+        if (preg_match('#^(?:themes|plugins|blueprints)(?:/|$)#', $relative)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Is a normalized folder one of the Twig template folders, or inside one?
+     *
+     * @param string $folder
+     * @param array $templatePaths
+     * @return bool
+     */
+    protected static function inTemplateFolder(string $folder, array $templatePaths): bool
+    {
+        foreach ($templatePaths as $path) {
+            $path = is_string($path) ? static::normalizeFolder($path) : '';
+            if ($path !== '' && ($folder === $path || str_starts_with($folder, $path . '/'))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Absolute, lower-cased path of a folder that may not exist yet: a relative path
+     * is taken from the Grav root, `.` and `..` are resolved, and the deepest part
+     * that exists goes through realpath(), so a symlink is matched by where it leads.
+     *
+     * @param string $path
+     * @return string
+     */
+    protected static function normalizeFolder(string $path): string
+    {
+        $path = str_replace('\\', '/', trim($path));
+        if ($path === '') {
+            return '';
+        }
+        if (!preg_match('#^(?:[a-z]:)?/#i', $path)) {
+            $path = (defined('GRAV_ROOT') ? GRAV_ROOT : getcwd()) . '/' . $path;
+        }
+        preg_match('#^(?:[a-z]:)?/#i', $path, $match);
+        $prefix = $match[0];
+
+        $parts = [];
+        foreach (explode('/', substr($path, strlen($prefix))) as $part) {
+            if ($part === '' || $part === '.') {
+                continue;
+            }
+            if ($part === '..') {
+                array_pop($parts);
+                continue;
+            }
+            $parts[] = $part;
+        }
+
+        $missing = [];
+        while (($real = realpath($prefix . implode('/', $parts))) === false && $parts) {
+            array_unshift($missing, array_pop($parts));
+        }
+        $base = $real !== false ? str_replace('\\', '/', $real) : $prefix;
+
+        return strtolower(rtrim(rtrim($base, '/') . '/' . implode('/', $missing), '/'));
     }
 
     /**

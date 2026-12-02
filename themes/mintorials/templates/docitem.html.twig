@@ -1,0 +1,13 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block content %}
+<div id="body-inner">
+    <header class="page-header">
+        <h1>{{ page.title }}</h1>
+        {% if page.header.subtitle %}<p class="page-subtitle">{{ page.header.subtitle|raw }}</p>{% endif %}
+        {% include 'partials/taxonomy-meta.html.twig' with { item: page, compact: false } %}
+    </header>
+
+    {{ page.content|raw }}
+</div>
+{% endblock %}

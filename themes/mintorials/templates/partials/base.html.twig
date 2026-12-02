@@ -1,0 +1,115 @@
+{% set theme_config = attribute(config.themes, config.system.pages.theme) %}
+{% set color_default = theme_config.dark_mode.default ?: 'auto' %}
+{% set home_link = theme_config.home_url ?: base_url_absolute %}
+<!DOCTYPE html>
+<html lang="{{ grav.language.getActive ?: grav.config.site.default_lang }}" data-theme-default="{{ color_default }}"{% if color_default != 'auto' %} data-theme="{{ color_default }}"{% endif %}>
+<head>
+{% block head %}
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% if header.title %}{{ header.title|striptags }} | {% endif %}{{ site.title }}</title>
+    {% include 'partials/metadata.html.twig' %}
+    <meta name="theme-color" content="#42bb70" />
+    <link rel="icon" type="image/png" href="{{ url('theme://images/favicon.png') }}" />
+
+    {# Farbschema und Seitenleistenzustand vor dem ersten Rendern setzen (verhindert Flackern) #}
+    <script>
+    (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+            var t = localStorage.getItem('mt-theme');
+            if (t === 'light' || t === 'dark') { d.setAttribute('data-theme', t); }
+            if (localStorage.getItem('mt-sidebar') === 'collapsed') { d.classList.add('sidebar-collapsed'); }
+        } catch (e) {}
+    })();
+    </script>
+
+    {% block stylesheets %}
+        {% do assets.addCss('theme://css/fonts.css', 105) %}
+        {% do assets.addCss('theme://css/font-awesome.min.css', 104) %}
+        {% do assets.addCss('theme://css/theme.css', 103) %}
+        {# Niedrige Priorität: wird nach den Plugin-Stylesheets geladen und kann diese anpassen #}
+        {% do assets.addCss('theme://css/components.css', 1) %}
+        {% do assets.addCss('theme://css/custom.css', 0) %}
+    {% endblock %}
+
+    {% block javascripts %}
+        {# jQuery wird vom Cookie-Hinweis-Plugin benötigt #}
+        {% do assets.addJs('jquery', 101) %}
+        {% do assets.addJs('theme://js/theme.js', { group: 'bottom', loading: 'defer' }) %}
+        {% do assets.addJs('theme://js/programming-environment.js', { group: 'bottom' }) %}
+        {% do assets.addJs('theme://js/youtube-consent.js', { group: 'bottom', type: 'module' }) %}
+    {% endblock %}
+
+    {% block assets deferred %}
+        {{ assets.css()|raw }}
+        {{ assets.js()|raw }}
+    {% endblock %}
+{% endblock head %}
+</head>
+<body class="{{ page.header.body_classes }}{% if page.home %} is-home{% endif %}" data-url="{{ page.route }}"
+      data-remember-nav="{{ theme_config.sidebar.remember_state is same as(false) ? 'false' : 'true' }}"
+      data-show-visited="{{ theme_config.sidebar.show_visited is same as(false) ? 'false' : 'true' }}">
+
+    <a class="skip-link" href="#body">{{ 'THEME_MINTORIALS.SKIP_TO_CONTENT'|t }}</a>
+
+    {% block sidebar %}
+    <aside id="sidebar" class="sidebar" aria-label="{{ 'THEME_MINTORIALS.CONTENT_NAV'|t }}">
+        <div class="sidebar-header">
+            <a class="sidebar-logo" href="{{ home_link }}">{% include 'partials/logo.html.twig' %}</a>
+            <button type="button" class="icon-btn sidebar-close" data-sidebar-toggle aria-label="{{ 'THEME_MINTORIALS.TOGGLE_SIDEBAR'|t }}">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+        <div class="sidebar-search">
+            {% include 'partials/search.html.twig' %}
+        </div>
+        <div class="sidebar-scroll">
+            {% include 'partials/sidebar.html.twig' %}
+            {% include 'partials/sidebar-footer.html.twig' %}
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+    {% endblock %}
+
+    <div class="page-wrapper">
+        {% block topbar %}
+        <header class="topbar">
+            <button type="button" class="icon-btn" id="sidebar-toggle" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" aria-label="{{ 'THEME_MINTORIALS.TOGGLE_SIDEBAR'|t }}" title="{{ 'THEME_MINTORIALS.TOGGLE_SIDEBAR'|t }}">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <a class="topbar-logo" href="{{ home_link }}">{{ site.title }}</a>
+            <div class="topbar-breadcrumbs">
+                {% if config.plugins.breadcrumbs.enabled %}
+                    {% include 'partials/breadcrumbs.html.twig' %}
+                {% endif %}
+            </div>
+            {% if theme_config.dark_mode.enabled is not same as(false) %}
+            <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="{{ 'THEME_MINTORIALS.TOGGLE_THEME'|t }}" title="{{ 'THEME_MINTORIALS.TOGGLE_THEME'|t }}">
+                <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+            </button>
+            {% endif %}
+        </header>
+        {% endblock %}
+
+        <main id="body" class="content highlightable" tabindex="-1">
+            <div class="content-inner{% block content_class %}{% endblock %}">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+        {% block footer %}
+            {% if config.plugins.backtotop.enabled %}
+                {% include 'partials/backtotop.html.twig' %}
+            {% endif %}
+            {{ cookiesnotice_markup|raw }}
+        {% endblock %}
+    </div>
+
+    {% block bottom %}
+        {{ assets.js('bottom')|raw }}
+    {% endblock %}
+</body>
+</html>

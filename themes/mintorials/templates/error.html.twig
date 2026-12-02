@@ -1,0 +1,12 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block content %}
+    <div id="chapter" class="chapter-hero error-hero">
+        <div id="body-inner">
+            <p class="error-code">{{ header.http_response_code ?: 404 }}</p>
+            <h1>{{ 'PLUGIN_ERROR.ERROR'|t }}</h1>
+            {{ page.content|raw }}
+            <p><a class="button" href="{{ base_url_absolute }}">Zur Startseite</a></p>
+        </div>
+    </div>
+{% endblock %}

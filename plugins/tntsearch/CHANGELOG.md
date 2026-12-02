@@ -1,3 +1,16 @@
+# v3.4.11
+## 12/01/2026
+
+1. [](#bugfix)
+    * Renaming or moving a page in Admin2 no longer fails with a 500 and leaves the editor on the old route: the reindex a move runs read one row past the end of the page list, a warning Grav 2 turns into an error [getgrav/grav#4434](https://github.com/getgrav/grav/issues/4434)
+
+# v3.4.10
+## 11/30/2026
+
+1. [](#new)
+    * New Ignore Accents option: after a reindex, a search for cafe finds café and solo finds sólo [#54](https://github.com/trilbymedia/grav-plugin-tntsearch/issues/54) [#106](https://github.com/trilbymedia/grav-plugin-tntsearch/issues/106) [#127](https://github.com/trilbymedia/grav-plugin-tntsearch/issues/127)
+    * The search box placeholder is translatable, and there is a Spanish translation (thanks @ZapicoFormacion) [#150](https://github.com/trilbymedia/grav-plugin-tntsearch/issues/150)
+
 # v3.4.9
 ## 10/26/2026
 

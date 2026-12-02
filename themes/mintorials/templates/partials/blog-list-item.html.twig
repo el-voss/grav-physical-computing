@@ -1,0 +1,21 @@
+{% set image = page.media[page.header.featured_image] ?: page.media.images|first %}
+{% set title = page.title %}
+
+<article class="card">
+    {% if image %}
+    <a href="{{ page.url }}" class="card-image" tabindex="-1" aria-hidden="true">
+        {% if image.height > image.width * 1.1 %}
+            {{ image.rotate(90).cropZoom(480,300).loading('lazy').attribute('width', '480').attribute('height','300').html(title,title,'')|raw }}
+        {% else %}
+            {{ image.cropZoom(480,300).loading('lazy').attribute('width', '480').attribute('height','300').html(title,title,'')|raw }}
+        {% endif %}
+    </a>
+    {% endif %}
+    <div class="card-body">
+        <h3 class="card-title"><a href="{{ page.url }}">{{ page.title }}</a></h3>
+        {% include 'partials/taxonomy-meta.html.twig' with { item: page, compact: true } %}
+    </div>
+    <div class="card-footer">
+        <a href="{{ page.url }}" class="button">{{ 'THEME_MINTORIALS.READ'|t }} <span aria-hidden="true">→</span></a>
+    </div>
+</article>

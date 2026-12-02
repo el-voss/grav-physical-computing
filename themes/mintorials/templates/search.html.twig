@@ -1,0 +1,9 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block content %}
+    <header class="page-header">
+        <h1>{{ 'THEME_MINTORIALS.SEARCH_TITLE'|t }}</h1>
+    </header>
+    {{ page.content|raw }}
+    {% include 'partials/tntsearch.html.twig' with { in_page: true, placeholder: 'THEME_MINTORIALS.SEARCH_PLACEHOLDER'|t } %}
+{% endblock %}

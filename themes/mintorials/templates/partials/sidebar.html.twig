@@ -1,0 +1,50 @@
+{#
+  Seitenmenü als Baum. Jeder Gliederungspunkt mit Unterseiten bekommt einen
+  eigenen Auf-/Zuklapp-Button; der Link selbst führt weiterhin zur Seite.
+  Der Pfad zur aktuellen Seite ist serverseitig bereits geöffnet (funktioniert auch ohne JavaScript).
+#}
+{% macro loop(page, depth, max_depth) %}
+    {% import _self as self %}
+    {% for p in page.children.visible %}
+        {% set has_children = depth < max_depth and p.children.visible.count > 0 %}
+        {% set in_trail = p.activeChild or p.active %}
+        {% set nav_id = 'nav' ~ p.route|replace({'/': '-'}) %}
+        <li class="nav-item{{ has_children ? ' has-children' }}{{ p.activeChild ? ' is-parent' }}{{ p.active ? ' is-active' }}{{ has_children and in_trail ? ' is-open' }}" data-nav-id="{{ p.route }}">
+            <div class="nav-row">
+                <a class="nav-link{{ p.header.class ? ' ' ~ p.header.class }}" href="{{ p.url }}"{% if p.active %} aria-current="page"{% endif %}>
+                    <span class="nav-label">{{ p.menu }}</span>
+                    <svg class="nav-visited" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                {% if has_children %}
+                <button type="button" class="nav-toggle" aria-expanded="{{ in_trail ? 'true' : 'false' }}" aria-controls="{{ nav_id }}" aria-label="{{ 'THEME_MINTORIALS.TOGGLE_SECTION'|t }}: {{ p.menu|e('html_attr') }}">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                {% endif %}
+            </div>
+            {% if has_children %}
+            <ul class="nav-list nav-level-{{ depth + 1 }}" id="{{ nav_id }}">
+                {{ self.loop(p, depth + 1, max_depth) }}
+            </ul>
+            {% endif %}
+        </li>
+    {% endfor %}
+{% endmacro %}
+
+{% import _self as macro %}
+{% set max_depth = theme_config.sidebar.max_depth|default(4) %}
+{% set nav_root = theme_config.root_page ? page.find(theme_config.root_page) : pages %}
+
+<nav class="nav-tree" aria-label="{{ 'THEME_MINTORIALS.CONTENT_NAV'|t }}">
+    <div class="nav-tools">
+        <span class="nav-tools-title">{{ 'THEME_MINTORIALS.CONTENT_NAV'|t }}</span>
+        <button type="button" class="nav-tool" data-nav-expand-all title="{{ 'THEME_MINTORIALS.EXPAND_ALL'|t }}" aria-label="{{ 'THEME_MINTORIALS.EXPAND_ALL'|t }}">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="nav-tool" data-nav-collapse-all title="{{ 'THEME_MINTORIALS.COLLAPSE_ALL'|t }}" aria-label="{{ 'THEME_MINTORIALS.COLLAPSE_ALL'|t }}">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4l5 5 5-5M7 20l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+    </div>
+    <ul class="nav-list nav-level-1">
+        {{ macro.loop(nav_root, 1, max_depth) }}
+    </ul>
+</nav>

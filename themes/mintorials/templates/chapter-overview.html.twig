@@ -1,0 +1,34 @@
+{% extends 'partials/base.html.twig' %}
+
+{% set children = page.children().order('folder', 'asc') %}
+
+{% block content_class %} is-wide{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <h1>{{ page.title|raw }}</h1>
+        {% if page.header.subtitle %}<p class="page-subtitle">{{ page.header.subtitle|raw }}</p>{% endif %}
+    </header>
+
+    {% if page.content|trim %}
+    <div id="body-inner">
+        {{ page.content|raw }}
+    </div>
+    {% endif %}
+
+    <div class="chapter-accordion">
+        {% for child in children %}
+            <details class="accordion-item"{% if child.active or child.activeChild %} open{% endif %}>
+                <summary class="accordion-header">
+                    <span class="accordion-title">{{ child.title|raw }}</span>
+                    {% set item_count = child.collection()|length %}
+                    {% if item_count > 0 %}<span class="accordion-count">{{ item_count }}</span>{% endif %}
+                    <svg class="accordion-chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </summary>
+                <div class="accordion-content">
+                    {% include 'partials/overview-content.html.twig' with { page: child, nested: true } %}
+                </div>
+            </details>
+        {% endfor %}
+    </div>
+{% endblock %}

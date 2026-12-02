@@ -1,0 +1,42 @@
+de:
+  THEME_MINTORIALS:
+    TOGGLE_SIDEBAR: Menü ein-/ausblenden
+    TOGGLE_SECTION: Unterpunkte ein-/ausklappen
+    EXPAND_ALL: Alle ausklappen
+    COLLAPSE_ALL: Alle einklappen
+    CLEAR_HISTORY: Verlauf löschen
+    TOGGLE_THEME: Hell/Dunkel umschalten
+    SEARCH_PLACEHOLDER: Suchen …
+    SEARCH_TITLE: Suche
+    READ: Lesen
+    PREREQUISITES: Voraussetzungen
+    ENVIRONMENT: Entwicklungsumgebung
+    CONTENTS: Inhalte
+    LEVEL: Niveau
+    CONTENT_NAV: Inhaltsverzeichnis
+    SKIP_TO_CONTENT: Zum Inhalt springen
+    EXPAND: Erweitern
+    COPY: Kopieren
+    COPIED: Kopiert!
+    CLOSE: Schließen
+en:
+  THEME_MINTORIALS:
+    TOGGLE_SIDEBAR: Toggle menu
+    TOGGLE_SECTION: Expand/collapse section
+    EXPAND_ALL: Expand all
+    COLLAPSE_ALL: Collapse all
+    CLEAR_HISTORY: Clear history
+    TOGGLE_THEME: Toggle light/dark
+    SEARCH_PLACEHOLDER: Search …
+    SEARCH_TITLE: Search
+    READ: Read
+    PREREQUISITES: Prerequisites
+    ENVIRONMENT: Development environment
+    CONTENTS: Contents
+    LEVEL: Level
+    CONTENT_NAV: Table of contents
+    SKIP_TO_CONTENT: Skip to content
+    EXPAND: Expand
+    COPY: Copy
+    COPIED: Copied!
+    CLOSE: Close

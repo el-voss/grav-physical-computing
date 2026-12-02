@@ -1,0 +1,7 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block content_class %} is-wide{% endblock %}
+
+{% block content %}
+    {% include 'partials/overview-content.html.twig' with { page: page, nested: false } %}
+{% endblock %}

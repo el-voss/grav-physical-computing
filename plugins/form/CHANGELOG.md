@@ -1,3 +1,57 @@
+# v9.2.10
+## 11/30/2026
+
+1. [](#bugfix)
+    * Uploaded files are saved to their destination only once the captcha has passed. Before, a submission the captcha refused still left its files in the upload folder, so anyone could put files there without solving it
+    * The reCAPTCHA and Turnstile scripts find their own form even when a theme gives a wrapper element the form's id. reCAPTCHA v3 used to take the wrapper, call `submit()` on it and throw `form.submit is not a function`, so the first click on the submit button did nothing and visitors had to click twice
+
+# v9.2.9
+## 11/30/2026
+
+1. [](#bugfix)
+    * File field uploads can go to `cache://` and `tmp://` folders again, as well as `user/`. Since 9.2.4 a form with a destination such as `cache://applications` refused every upload with "Destination not allowed". Grav's own `compiled`, `twig` and `doctrine` cache folders and the `tmp/forms` folder that holds form state are still refused
+    * A file field whose destination is a `user://` stream, such as `user://data/applications`, no longer fails when the form is sent. The upload worked, but saving the file at submit went through the read-only `user://` stream and stopped with "mkdir() not allowed", so the visitor got an error page and no email went out. Files are now saved to the real folder the stream points to
+    * A refused file upload now shows the server's reason, such as "Unable to upload file resume.pdf: Destination not allowed", instead of `[object Object]`
+
+# v9.2.8
+## 11/27/2026
+
+1. [](#bugfix)
+    * A form placed with the `[form]` shortcode shows its success message and validation errors after it is submitted
+
+# v9.2.7
+## 11/25/2026
+
+1. [](#new)
+    * New `[form]` shortcode (needs Shortcode Core) puts a form in page content: `[form /]` for the page's own form, `[form name="contact" /]` or `[form]contact[/form]` for a named one, or `[form route="/forms/contact" /]` for a form defined on another page, with an optional `class` for a wrapper. The form is added fresh on every request, after the page content comes out of the cache, so its security token, file uploads, captcha and AJAX submit all work without turning off caching or using Twig in content [shortcode-core#137](https://github.com/getgrav/grav-plugin-shortcode-core/issues/137)
+2. [](#bugfix)
+    * A form with `xhr_submit` that appears more than once on a page now submits over XHR from every copy, and the result shows only in the copy that was submitted. Before, only the first copy used XHR and the others reloaded the page with the message in every copy [#665](https://github.com/getgrav/grav-plugin-form/issues/665)
+
+# v9.2.6
+## 11/24/2026
+
+1. [](#bugfix)
+    * File field uploads are also refused in the `user/config`, `user/env` and `user/accounts` folders, and in the `user/themes`, `user/plugins` and `user/blueprints` folders, with all their subfolders. A form whose destination points into one of them now refuses the upload
+
+# v9.2.5
+## 11/24/2026
+
+1. [](#bugfix)
+    * FilePond upload fields work again. The check added in 9.1.38 that refuses uploads for fields a form doesn't declare only counted `file` fields, so every FilePond upload failed with "Unknown upload field"
+    * A FilePond field's value is no longer run through the text filter, which turned its uploaded file list into an empty string. FilePond fields now get the same field type defaults as `file` fields
+
+# v9.2.4
+## 11/24/2026
+
+1. [](#bugfix)
+    * File field uploads are only stored inside `user/`, and never in a theme or plugin `templates` folder or another folder Twig loads templates from. A form whose destination points outside `user/` or into one of those folders now refuses the upload
+
+# v9.2.3
+## 11/20/2026
+
+1. [](#improved)
+    * Added PHP 8.6 compatibility (while keeping PHP 7.3+ support): a posted `__unique_form_id__` or remembered-state URL id containing a NUL byte is now ignored instead of reaching the form flash path, where PHP 8.6 filesystem functions throw a `ValueError`; `addForm()` no longer uses a null route as an array offset; the basic captcha casts its drawing coordinates to integers and only calls `imagedestroy()` on PHP before 8.0; and the `case 'errors';` statement in `Form::get()` now ends with a colon
+
 # v9.2.2
 ## 11/18/2026
 

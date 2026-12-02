@@ -1,5 +1,24 @@
 <span class="login-status">
     {% if grav.user.authenticated %}
-        <strong>{{ grav.user.fullname ?: grav.user.username }}</strong>, <a class="{{ form_button_classes ? form_button_classes ~ ' logout' : 'logout' }}" href="{{ url(uri.addNonce((uri.path)|trim('/') ~ '/task' ~ config.system.param_sep ~ 'login.logout', 'logout-form', 'logout-nonce'))|e }}">{{ 'PLUGIN_LOGIN.BTN_LOGOUT'|t }}</a>
+        {# A menu under the account name. The style block below only makes it open
+           as an overlay instead of pushing the header open, in any theme. Its
+           selectors are element-weight (the classes sit inside :where()), so a
+           theme rule naming a login-status-* class always wins, and the theme
+           styles the dropdown through those classes (Quark 2 does). #}
+        <style>
+            details:where(.login-status-menu) { position: relative; display: inline-block; }
+            details:where(.login-status-menu) > ul { position: absolute; top: 100%; inset-inline-end: 0; z-index: 100; flex-direction: column; align-items: stretch; min-width: 10rem; margin: .25rem 0 0; padding: .5rem; list-style: none; background: var(--pico-background-color, Canvas); color: var(--pico-color, CanvasText); border-radius: .5rem; box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent), 0 .5rem 1.5rem rgb(0 0 0 / .2); }
+            details:where(.login-status-menu) > ul > li { display: block; margin: 0; padding: .25rem .5rem; list-style: none; }
+        </style>
+        {% set profile_route = grav.login.getRoute('profile') %}
+        <details class="login-status-menu">
+            <summary class="login-status-name">{{ grav.user.fullname ?: grav.user.username }}</summary>
+            <ul class="login-status-links">
+                {% if profile_route %}
+                <li><a class="login-status-profile" href="{{ base_url_relative ~ profile_route }}">{{ 'PLUGIN_LOGIN.PROFILE_PAGE_TITLE'|t }}</a></li>
+                {% endif %}
+                <li><a class="{{ form_button_classes ? form_button_classes ~ ' logout' : 'logout' }}" href="{{ url(uri.addNonce((uri.path)|trim('/') ~ '/task' ~ config.system.param_sep ~ 'login.logout', 'logout-form', 'logout-nonce'))|e }}">{{ 'PLUGIN_LOGIN.BTN_LOGOUT'|t }}</a></li>
+            </ul>
+        </details>
     {% endif %}
 </span>

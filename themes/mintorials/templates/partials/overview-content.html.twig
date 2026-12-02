@@ -1,0 +1,42 @@
+{#
+  Übersicht einer Seite mit ihren Unterseiten als Kacheln.
+  Parameter: page, nested (bool) – innerhalb eines Akkordeons ohne eigene H1.
+#}
+{% set collection = page.collection() %}
+
+{% if uri.param('category') %}
+    {% set listing_title = 'Artikel in der Kategorie: ' ~ uri.param('category') %}
+{% elseif uri.param('tag') %}
+    {% set listing_title = 'Artikel mit dem Schlagwort: ' ~ uri.param('tag') %}
+{% elseif uri.param('author') %}
+    {% set listing_title = 'Artikel vom Autor: ' ~ uri.param('author') %}
+{% elseif uri.param('archives_month') %}
+    {% set listing_title = 'Artikel aus dem Monat: ' ~ uri.param('archives_month')|replace({'_': ' '}) %}
+{% else %}
+    {% set listing_title = page.header.subtitle %}
+{% endif %}
+
+{% if not nested %}
+<header class="page-header">
+    <h1>{{ page.title|raw }}</h1>
+    {% if listing_title %}<p class="page-subtitle">{{ listing_title|raw }}</p>{% endif %}
+</header>
+{% elseif listing_title %}
+<p class="page-subtitle">{{ listing_title|raw }}</p>
+{% endif %}
+
+{% if page.content|trim %}
+<div class="body-text"{% if not nested %} id="body-inner"{% endif %}>
+    {{ page.content|raw }}
+</div>
+{% endif %}
+
+<div class="posts">
+    {% for child in collection %}
+        {% include 'partials/blog-list-item.html.twig' with { parent: page, page: child } %}
+    {% endfor %}
+</div>
+
+{% if nested %}
+<p class="overview-link"><a href="{{ page.url }}">Zur Übersichtsseite „{{ page.title|striptags }}“ <span aria-hidden="true">→</span></a></p>
+{% endif %}

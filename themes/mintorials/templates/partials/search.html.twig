@@ -1,0 +1,5 @@
+{% if config.plugins.tntsearch.enabled %}
+    {% include 'partials/tntsearch.html.twig' with { in_page: false, dropdown: true, placeholder: 'THEME_MINTORIALS.SEARCH_PLACEHOLDER'|t } %}
+{% elseif config.plugins.simplesearch.enabled %}
+    {% include 'partials/simplesearch_searchbox.html.twig' %}
+{% endif %}

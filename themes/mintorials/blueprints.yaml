@@ -1,0 +1,103 @@
+name: MINTorials
+slug: mintorials
+type: theme
+version: 1.0.0
+description: Modernes, eigenständiges Dokumentations-Theme für MINTorials mit aufklappbarer Seitenleiste und Dunkelmodus. Nachfolger von "My Theme".
+icon: book
+author:
+  name: Sebastian Voß
+  email: sebastian@el-voss.de
+homepage: https://mintorials.de
+keywords: grav, theme, documentation, tutorials, dark mode
+license: MIT
+
+dependencies:
+  - { name: grav, version: '>=1.7.0' }
+
+form:
+  validation: loose
+  fields:
+    general_section:
+      type: section
+      title: Allgemein
+      underline: true
+
+    home_url:
+      type: text
+      label: Ziel-URL des Logos
+      help: Leer lassen, um auf die Startseite dieser Installation zu verlinken.
+      placeholder: https://mintorials.de
+
+    root_page:
+      type: text
+      label: Wurzelseite des Menüs
+      help: Optional. Route der Seite, deren Unterseiten im Menü erscheinen (z. B. /docs).
+      placeholder: /
+
+    sidebar_section:
+      type: section
+      title: Seitenleiste
+      underline: true
+
+    sidebar.max_depth:
+      type: select
+      size: small
+      label: Maximale Menütiefe
+      default: 4
+      options:
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+        6: 6
+      validate:
+        type: int
+
+    sidebar.remember_state:
+      type: toggle
+      label: Auf-/Zuklappzustand merken
+      highlight: 1
+      default: 1
+      options:
+        1: PLUGIN_ADMIN.ENABLED
+        0: PLUGIN_ADMIN.DISABLED
+      validate:
+        type: bool
+
+    sidebar.show_visited:
+      type: toggle
+      label: Besuchte Seiten markieren
+      highlight: 1
+      default: 1
+      options:
+        1: PLUGIN_ADMIN.ENABLED
+        0: PLUGIN_ADMIN.DISABLED
+      validate:
+        type: bool
+
+    dark_section:
+      type: section
+      title: Farbschema
+      underline: true
+
+    dark_mode.enabled:
+      type: toggle
+      label: Umschalter hell/dunkel anzeigen
+      highlight: 1
+      default: 1
+      options:
+        1: PLUGIN_ADMIN.ENABLED
+        0: PLUGIN_ADMIN.DISABLED
+      validate:
+        type: bool
+
+    dark_mode.default:
+      type: select
+      size: medium
+      label: Standard-Farbschema
+      default: auto
+      options:
+        auto: Automatisch (Systemeinstellung)
+        light: Hell
+        dark: Dunkel

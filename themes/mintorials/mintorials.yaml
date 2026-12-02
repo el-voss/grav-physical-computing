@@ -1,0 +1,10 @@
+enabled: true
+home_url: 'https://mintorials.de'   # Ziel des Logos (leer = Startseite der Installation)
+root_page:                          # optional: Seite, deren Unterseiten das Menü bilden (z. B. /docs)
+sidebar:
+  max_depth: 4                      # Wie viele Ebenen das Seitenmenü maximal anzeigt
+  remember_state: true              # Auf-/Zugeklappte Menüpunkte im Browser merken
+  show_visited: true                # Bereits besuchte Seiten mit Häkchen markieren
+dark_mode:
+  enabled: true                     # Umschalter für hell/dunkel anzeigen
+  default: auto                     # auto | light | dark

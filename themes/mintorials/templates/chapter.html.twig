@@ -1,0 +1,25 @@
+{% extends 'partials/base.html.twig' %}
+
+{# Kapitel-Startseite: Titelbereich + Kacheln der Unterkapitel. Auf der Startseite: Hauptkapitel. #}
+{% set sections = page.home ? pages.children.visible : page.children.visible %}
+
+{% block content %}
+    <div id="chapter" class="chapter-hero">
+        <div id="body-inner">
+            {{ page.content|raw }}
+        </div>
+    </div>
+
+    {% if sections.count > 0 %}
+    <div class="section-grid">
+        {% for s in sections %}
+            <a class="section-card" href="{{ s.url }}">
+                <span class="section-card-index">{{ loop.index }}</span>
+                <span class="section-card-title">{{ s.menu }}</span>
+                {% if s.header.subtitle %}<span class="section-card-text">{{ s.header.subtitle|striptags }}</span>{% endif %}
+                <span class="section-card-more" aria-hidden="true">→</span>
+            </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endblock %}

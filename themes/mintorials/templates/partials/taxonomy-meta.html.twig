@@ -1,0 +1,60 @@
+{#
+  Taxonomie-Angaben eines Tutorials (Voraussetzungen, Entwicklungsumgebung, Inhalte, Niveau).
+  Parameter: item (Seite), compact (bool, für Kacheln)
+#}
+{% set env_links = {
+    'Makecode': 'https://makecode.calliope.cc/#editor',
+    'OpenRoberta': 'https://lab.open-roberta.org/',
+    'Python': 'https://python.calliope.cc/'
+} %}
+{% set tax = item.taxonomy %}
+{# Schlagwort-Links führen auf die TNTSearch-Suchseite (z. B. /de/search?q=Calliope) #}
+{% set search_url = base_url ~ '/' ~ config.get('plugins.tntsearch.search_route', '/search')|trim('/') ~ '?q=' %}
+{% if tax.Voraussetzungen or tax.Entwicklungsumgebung or tax.Inhalte or tax.Niveau %}
+<ul class="meta{{ compact ? ' meta-compact' }}">
+    {% if tax.Voraussetzungen %}
+    <li class="meta-row">
+        <span class="meta-label"><i class="fa fa-check-square" aria-hidden="true"></i> {{ 'THEME_MINTORIALS.PREREQUISITES'|t }}</span>
+        <span class="meta-values">
+        {% for tag in tax.Voraussetzungen %}
+            <a class="chip" href="{{ search_url }}{{ tag|url_encode }}">{{ tag }}</a>
+        {% endfor %}
+        </span>
+    </li>
+    {% endif %}
+    {% if tax.Entwicklungsumgebung %}
+    <li class="meta-row">
+        <span class="meta-label"><i class="fa fa-star" aria-hidden="true"></i> {{ 'THEME_MINTORIALS.ENVIRONMENT'|t }}</span>
+        <span class="meta-values">
+        {% for tag in tax.Entwicklungsumgebung %}
+            {% if env_links[tag] is defined %}
+                <a class="chip chip-accent" href="{{ env_links[tag] }}" target="_blank" rel="noopener">{{ tag }}</a>
+            {% else %}
+                <a class="chip chip-accent" href="{{ search_url }}{{ tag|url_encode }}">{{ tag }}</a>
+            {% endif %}
+        {% endfor %}
+        </span>
+    </li>
+    {% endif %}
+    {% if tax.Inhalte %}
+    <li class="meta-row">
+        <span class="meta-label"><i class="fa fa-tags" aria-hidden="true"></i> {{ 'THEME_MINTORIALS.CONTENTS'|t }}</span>
+        <span class="meta-values">
+        {% for tag in tax.Inhalte %}
+            <span class="chip chip-muted">{{ tag }}</span>
+        {% endfor %}
+        </span>
+    </li>
+    {% endif %}
+    {% if tax.Niveau %}
+    <li class="meta-row">
+        <span class="meta-label"><i class="fa fa-rocket" aria-hidden="true"></i> {{ 'THEME_MINTORIALS.LEVEL'|t }}</span>
+        <span class="meta-values">
+        {% for tag in tax.Niveau %}
+            <span class="chip chip-level">{{ tag }}</span>
+        {% endfor %}
+        </span>
+    </li>
+    {% endif %}
+</ul>
+{% endif %}
