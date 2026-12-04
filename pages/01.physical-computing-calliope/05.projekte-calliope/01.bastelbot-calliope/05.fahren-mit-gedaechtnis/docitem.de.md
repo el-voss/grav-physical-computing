@@ -85,7 +85,7 @@ Mit Variablen sind drei Grundoperationen verbunden:
 
 In einer Variable wird immer ein Wert eines bestimmten Datentyps gespeichert. Die drei wichtigsten Datentypen sind:
 
-- **Zahlen (integer):** Ganze Zahlen wie 0, 10 oder -3.
+- **Zahlen:** Ganze Zahlen wie 0, 10 oder -3 (auch *integer* genannt), und Kommazahlen wie 0.5, 1.687, -3.1415 (auch *float* genannt; im Programm wird in der Regel der englische Dezimalpunkt verwendet).
 - **Text (string):** Eine Zeichenkette wie "Los!".
 - **Wahrheitswerte (boolean):** Genau zwei mögliche Werte, nämlich wahr und falsch. Wahrheitswerte entstehen z. B. beim Vergleich zweier Zahlen (wie: zaehler > 0) und werden als Bedingung für Verzweigungen und Schleifen verwendet.
 

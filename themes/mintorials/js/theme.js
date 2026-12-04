@@ -232,11 +232,16 @@
   addFullscreen('.aufgabe', 'aufgabe-fullscreen');
   addFullscreen('.projekt', 'projekt-fullscreen');
 
-  // Ankerlinks (Anchors-Plugin, wird bei DOMContentLoaded erzeugt) neben die Vollbild-Schaltfläche setzen
+  // Ankerlinks (Anchors-Plugin bzw. Page-TOC) neben die Vollbild-Schaltfläche setzen
   function moveTaskAnchors() {
     document.querySelectorAll('.aufgabe-actions, .projekt-actions').forEach(function (wrap) {
       var h4 = wrap.previousElementSibling;
-      var anchor = h4 && h4.tagName === 'H4' && h4.querySelector('.anchorjs-link');
+      if (!h4 || h4.tagName !== 'H4') { return; }
+      // Anchors-Plugin (per JS) bevorzugen, sonst Page-TOC-Anker (serverseitig); nie beide anzeigen
+      var js = h4.querySelector(':scope > .anchorjs-link');
+      var toc = h4.querySelector(':scope > .toc-anchor');
+      var anchor = js || toc;
+      if (js && toc) { toc.remove(); }
       if (anchor) { wrap.insertBefore(anchor, wrap.firstChild); }
     });
   }

@@ -332,7 +332,8 @@ h1 { counter-increment: h1; counter-reset: aufgabe; }
   cursor: pointer;
   text-decoration: none;
 }
-.aufgabe-actions .anchorjs-link, .projekt-actions .anchorjs-link {
+.aufgabe-actions .anchorjs-link, .projekt-actions .anchorjs-link,
+.aufgabe-actions .toc-anchor, .projekt-actions .toc-anchor {
   position: static !important;
   float: none !important;
   opacity: 1 !important;
@@ -344,6 +345,7 @@ h1 { counter-increment: h1; counter-reset: aufgabe; }
 /* Fallback ohne JS: Anker rechts in der Überschrift */
 .aufgabe > h4 > .anchorjs-link,
 .projekt > h4 > .anchorjs-link { opacity: 1; float: right; font: 1.2em / 1 anchorjs-icons !important; }
+.aufgabe-actions .toc-anchor, .projekt-actions .toc-anchor { font: 700 1rem / 1 var(--font-body) !important; }
 .aufgabe-actions a:hover, .projekt-actions a:hover,
 .aufgabe-actions button:hover, .projekt-actions button:hover { background: var(--accent-soft); color: var(--accent-strong) !important; }
 
@@ -627,63 +629,72 @@ html.has-fullscreen { overflow: hidden; }
 }
 .video__notice > button:hover, .video__notice > button:focus { background: var(--accent-deep); }
 
-/* ---------- Inhaltsverzeichnis (TOC-Plugin) ---------- */
-.table-of-contents { font-size: 0.92em; display: inline-block; }
-.table-of-contents.toc,
-.table-of-contents.minitoc {
+/* ---------- Inhaltsverzeichnis (Page-TOC-Plugin, [TOC] im Seiteninhalt) ---------- */
+.page-toc {
+  display: block;
+  width: fit-content;
+  min-width: min(20rem, 100%);
+  max-width: min(34rem, 100%);
+  margin: 0 0 2em;
+  padding: 1.1em 1.5em 1em;
   background: var(--surface);
   border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: 1.1em 1.5em;
-  min-width: 33.3%;
-  max-width: 32em;
+  font-size: 0.92em;
+  line-height: 1.45;
 }
-.table-of-contents.toc { display: block; margin: 0 0 2em; }
-.table-of-contents .toctitle {
-  display: block;
-  margin-bottom: 0.6em;
+.page-toc:empty { display: none; }
+.page-toc > h4 {
+  margin: 0 0 0.7em;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
-.table-of-contents ul { list-style: none; padding: 0; margin: 0; }
-.table-of-contents > ul { margin-left: 0; }
-.table-of-contents ul ul { padding: 0 0 0 1em; border-left: 1px solid var(--border); margin: 0.2em 0 0.3em 0.3em; }
-.table-of-contents li { margin: 0 0 0.2em; display: block; color: var(--text-muted); }
-.table-of-contents a { text-decoration: none; }
-.table-of-contents .toclink:before { content: none; }
-.toclink { margin-left: 0; }
-.table-of-contents.minitoc { margin: -1em 0; }
-.list-item { clear: right; display: inline-block; width: 100%; }
-
-/* Überschrift-Anker */
-.headeranchor-link { color: inherit; display: inline-block; outline: none; position: relative; }
-.headeranchor-link:before,
-.headeranchor-link-left:before {
-  content: attr(data-icon);
-  display: inline-block;
-  margin-left: -1em;
-  padding-right: 0.3em;
-  width: 1em;
-  text-align: right;
-  text-decoration: none;
-  color: var(--accent);
-  position: relative;
-  left: -9999px;
-  height: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease-in-out;
+.page-toc > h4 .anchorjs-link,
+.page-toc > h4 .toc-anchor { display: none !important; }
+.page-toc ul { list-style: none; margin: 0; padding: 0; }
+.page-toc li { margin: 0; }
+.page-toc li + li { margin-top: 0.15em; }
+.page-toc ul ul {
+  margin: 0.2em 0 0.35em 0.3em;
+  padding-left: 0.9em;
+  border-left: 1px solid var(--border);
 }
-.headeranchor-link:hover:before,
-.headeranchor-link.headeranchor-visible--always:before { left: 0; height: auto; opacity: 1; visibility: visible; }
-.headeranchor-link--right:hover:before,
-.headeranchor-link--right.headeranchor-visible--always:before { left: calc(100% + 1.1em); }
-.headeranchor-link.no-anchor:hover:before { left: -9999px; height: 0; opacity: 0; visibility: hidden; }
-.toclink code, .headeranchor-link code { background: none; color: inherit; font-size: inherit; vertical-align: inherit; border: 0; }
+.page-toc a {
+  display: inline-block;
+  padding: 0.1em 0;
+  color: var(--link);
+  text-decoration: none;
+}
+.page-toc a:hover { color: var(--link-hover); text-decoration: underline; }
+.page-toc > ul > li > a { font-weight: 700; }
+/* Leere Einträge (übersprungene Überschriftenebene, z. B. h2 → h4) ausblenden,
+   ihre Unterpunkte rücken eine Ebene nach oben */
+.page-toc a[href=""] { display: none; }
+.page-toc li:has(> a[href=""]) > ul { margin: 0; padding-left: 0; border-left: 0; }
+/* [TOC] steht meist allein in einem Absatz – leere Absätze drumherum nicht anzeigen */
+p:empty:has(+ .page-toc), .page-toc + p:empty { display: none; }
+
+/* Überschrift-Anker: Page-TOC (.toc-anchor) und Anchors-Plugin (.anchorjs-link).
+   Sind beide aktiv, wird nur einer angezeigt. */
+.toc-anchor {
+  position: static !important;
+  margin-left: 0.35em !important;
+  padding: 0 !important;
+  color: var(--accent) !important;
+  text-decoration: none !important;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+:hover > .toc-anchor, .toc-anchor:focus-visible { opacity: 1; }
+:is(h1, h2, h3, h4, h5, h6):has(> .anchorjs-link) > .toc-anchor { display: none; }
 .anchorjs-link { color: var(--accent) !important; text-decoration: none !important; }
 
 /* ---------- Code-Kopierbutton & Syntax-Hervorhebung ---------- */
