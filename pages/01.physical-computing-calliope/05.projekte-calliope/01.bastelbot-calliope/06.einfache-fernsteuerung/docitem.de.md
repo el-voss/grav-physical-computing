@@ -10,16 +10,17 @@ taxonomy:
         - 'Fahren mit Gedächtnis'
         - Linienverfolgung
     Entwicklungsumgebung:
-        - Makecode
         - OpenRoberta
+        - Makecode
         - Python
     Inhalte:
-        - Funk
-        - Potentiometer
         - Variablen
+        - Potentiometer
+        - Funk
         - Zustände
     Niveau:
         - Fortgeschritten
+media_order: fernsteuerung-zustandsdiagramm.png
 ---
 
 [TOC]
@@ -82,22 +83,45 @@ Die Befehle finden sich in der Kategorie **Aktion → Funk** (Expertenmodus):
   </div>
   <div class="python content-block" markdown="1">
 
+**Demo-Programm für den Sender:** Bei jedem Druck auf Taste A wird eine Zahl um 1 erhöht und verschickt.
+
 ```python
 from calliopemini import *
 import radio
 
 radio.on()                  # Funk einschalten
-radio.config(group=1)       # Funkgruppe festlegen
+radio.config(group=1)       # Funkgruppe festlegen (bei Sender und Empfänger gleich!)
 
-# Senden: Es können nur Zeichenketten (Strings) verschickt werden,
-# Zahlen müssen daher vorher mit str() umgewandelt werden
-radio.send(str(42))
+zahl = 0
 
-# Empfangen: liefert None, wenn keine Nachricht angekommen ist
-nachricht = radio.receive()
-if nachricht:
-    zahl = int(nachricht)   # Zeichenkette wieder in eine Zahl umwandeln
-    display.show(zahl)
+while True:
+    if button_a.was_pressed():
+        # button_a.was_pressed() liefert nur ein Mal pro Tastendruck "wahr", auch wenn das Ereignis mehrfach abgefragt wird
+        # erst nach dem Loslassen, kann was_pressed() erneut "wahr" liefern
+        zahl = zahl + 1
+        # Es können nur Zeichenketten (Strings) verschickt werden,
+        # die Zahl muss daher vorher mit str() umgewandelt werden
+        radio.send(str(zahl))
+        display.show(zahl)  # zur Kontrolle auch beim Sender anzeigen
+    sleep(20)
+```
+
+**Demo-Programm für den Empfänger:** Jede empfangene Zahl wird auf der LED-Matrix angezeigt.
+
+```python
+from calliopemini import *
+import radio
+
+radio.on()                  # Funk einschalten
+radio.config(group=1)       # Funkgruppe festlegen (bei Sender und Empfänger gleich!)
+
+while True:
+    # liefert die empfangene Zeichenkette oder None, wenn keine Nachricht angekommen ist
+    nachricht = radio.receive()
+    if nachricht:
+        zahl = int(nachricht)   # Zeichenkette wieder in eine Zahl umwandeln
+        display.show(zahl)
+    sleep(20)
 ```
 
 Ein Ereignis wie in Makecode gibt es nicht, daher muss `radio.receive()` regelmäßig in der Endlosschleife aufgerufen werden.
@@ -111,12 +135,13 @@ Ein Ereignis wie in Makecode gibt es nicht, daher muss `radio.receive()` regelm�
 <div markdown="1" class="aufgabe">
 #### Erster Test: Funk-Ping-Pong
 
+**Vorbereitung:** Sprecht in der Klasse ab, welche Gruppe welche Funkgruppe benutzt, damit euer Calliope nur eure eigenen Nachrichten empfängt.
+
 Arbeitet zu zweit mit zwei Calliopes.
 
-1. Programmiert beide Calliopes so, dass beim Drücken von Taste A eine 1 und beim Drücken von Taste B eine 2 gesendet wird. Jede empfangene Zahl soll auf der LED-Matrix angezeigt werden.
-2. Testet die Reichweite: Wie weit könnt ihr euch voneinander entfernen? Macht es einen Unterschied, ob eine Wand oder ein Mensch dazwischen ist?
-3. Stellt in der ganzen Klasse für eine Minute dieselbe Funkgruppe ein und probiert eure Programme aus. Beschreibt, was passiert, und erklärt es.
-4. Legt anschließend fest, welche Gruppe welche Funkgruppe benutzt. Ergänzt euer Programm so, dass die eigene Funkgruppe beim Start kurz auf der LED-Matrix angezeigt wird.
+1. Programmiert den Sender so, dass beim Drücken von Taste A eine 1 und beim Drücken von Taste B eine 2 gesendet wird.
+2. Programmiert den Empfänger so, dass jede empfangene Zahl auf der LED-Matrix angezeigt wird.
+3. Testet die Reichweite: Wie weit könnt ihr euch voneinander entfernen? Macht es einen Unterschied, ob eine Wand oder ein Mensch dazwischen ist?
 
 </div>
 
@@ -149,31 +174,31 @@ Dabei soll der Sender eine Nachricht **nur dann schicken, wenn sich etwas änder
 Eine erste Idee für den Sender sieht so aus:
 
 ```
-wenn Taste A gedrückt:
-    sende 2 (Linksdrehung)
-    solange Taste A gedrückt ist:
-        warte kurz
-    sende 1 (Stopp)
+wiederhole dauerhaft:
+    wenn Taste A und Taste B gedrückt:
+        sende 4 (Geradeaus)
+        solange Taste A oder Taste B gedrückt ist:
+            warte kurz
+        sende 1 (Stopp)
 
-wenn Taste B gedrückt:
-    sende 3 (Rechtsdrehung)
-    solange Taste B gedrückt ist:
-        warte kurz
-    sende 1 (Stopp)
+    sonst wenn Taste A gedrückt:
+        sende 2 (Linksdrehung)
+        solange Taste A gedrückt ist:
+            warte kurz
+        sende 1 (Stopp)
 
-wenn Taste A+B gedrückt:
-    sende 4 (Geradeaus)
-    solange Taste A oder Taste B gedrückt ist:
-        warte kurz
-    sende 1 (Stopp)
+    sonst wenn Taste B gedrückt:
+        sende 3 (Rechtsdrehung)
+        solange Taste B gedrückt ist:
+            warte kurz
+        sende 1 (Stopp)
 ```
 
-1. Erkläre, wie dafür gesorgt wird, dass die Stopp-Nachricht erst beim Loslassen und nur ein einziges Mal geschickt wird.
-2. Setze die Idee für die Tasten A und B um. Lasse jede gesendete Zahl zur Kontrolle auch auf der LED-Matrix des Senders anzeigen.
-3. Ergänze nun den Fall A+B und teste ausgiebig. Beschreibe, was passiert, wenn du beide Tasten (fast) gleichzeitig drückst. Erkläre das Problem.
-
-*Hinweis für Makecode: Schleifen innerhalb eines Ereignisses sind eigentlich ein No-Go (siehe [Fahren lernen](/physical-computing-calliope/projekte-calliope/bastelbot-calliope/fahren-lernen?target="_blank")). Wenn du es trotzdem ausprobierst, muss in der Schleife unbedingt ein Block `pausiere (ms) 20` stehen, sonst bleibt das Programm hängen.*
-*Hinweis für Open Roberta Lab und Python: Hier gibt es keine Tasten-Ereignisse. Verwende stattdessen eine Verzweigung in der Endlosschleife.*
+1. Erkläre, wie dafür gesorgt wird, dass jede Nachricht nur ein einziges Mal geschickt wird und die Stopp-Nachricht erst beim Loslassen kommt.
+2. Begründe, warum die Bedingung „Taste A und Taste B gedrückt“ als **erste** geprüft wird.
+3. Erkläre, welche Probleme sich bei dem Programm in folgenden Situationen ergeben:
+    - **Leicht versetztes Drücken:** Drücke zuerst Taste A und kurz danach zusätzlich Taste B. Halte beide Tasten gedrückt.
+    - **Wechsel zwischen Befehlen:** Halte A und B gedrückt (geradeaus) und lasse dann nur Taste A los, um nach rechts zu lenken. Drücke anschließend A wieder dazu.
 
 </div>
 
@@ -187,13 +212,13 @@ alt = 1
 
 wiederhole dauerhaft:
     wenn Taste A und Taste B gedrückt:
-        neu = 4
+        neu = 4 (Geradeaus)
     sonst wenn Taste A gedrückt:
-        neu = 2
+        neu = 2 (Linksdrehung)
     sonst wenn Taste B gedrückt:
-        neu = 3
+        neu = 3  (Rechtsdrehung)
     sonst:
-        neu = 1
+        neu = 1  (Stopp)
 
     wenn neu ≠ alt:
         sende neu
@@ -203,8 +228,10 @@ wiederhole dauerhaft:
 ```
 
 1. Erkläre, welche Aufgabe die Variablen `alt` und `neu` haben.
-2. Begründe, warum die Bedingung „Taste A und Taste B gedrückt“ als **erste** geprüft werden muss.
-3. Setze das Programm um und überprüfe mit der Anzeige auf der LED-Matrix, dass jede Zahl nur einmal gesendet wird.
+2. Setze das Programm um und überprüfe mit der Anzeige auf der LED-Matrix, dass jede Zahl nur einmal gesendet wird.
+3. Teste die beiden Abläufe aus dem ersten Versuch (leicht versetztes Drücken, Wechsel zwischen Befehlen) erneut. Erkläre, warum diese Version damit keine Probleme hat.
+
+*Hinweis zu Makecode*: In dieser Programmierumgebung gibt es ein Problem, nämlich dass der Block `Knopf A ist geklickt` erst dann `wahr` liefert, wenn der Knopf *gedrückt und wieder losgelassen* wurde. Stattdessen lässt sich Knopf A über den Pin `C5` abfragen, den Status des Knopfs A erhält man also mit `digitale Werte von Pin C5`. Entsprechend lässt sich Knopf B mit `digitale Werte von Pin C11` abfragen.
 
 </div>
 
@@ -213,11 +240,12 @@ wiederhole dauerhaft:
 
 Der Bastelbot braucht eine Variable `zustand`, in der er sich den zuletzt empfangenen Befehl merkt. In der Endlosschleife wird abhängig vom Wert dieser Variable der passende Fahrmodus eingestellt.
 
-<!-- TODO Bild: zustaende-fernsteuerung.png – Kreise STOPP, LINKS, RECHTS, GERADEAUS; Pfeile beschriftet mit den empfangenen Zahlen 1–4. Bildunterschrift: Der Bastelbot befindet sich immer in genau einem Zustand. Eine empfangene Zahl lässt ihn in einen anderen Zustand wechseln. -->
+![zustaende-fernsteuerung](fernsteuerung-zustandsdiagramm.png?lightbox=1024&resize=600&classes=caption "Der Bastelbot befindet sich immer in genau einem Zustand. Beim Start ist das der Zustand „Stopp“. Eine empfangene Zahl lässt ihn in einen anderen Zustand wechseln.")
 
-1. Zeichne ein Bild mit einem Kreis für jeden Zustand des Bastelbots (Stopp, Links, Rechts, Geradeaus). Verbinde die Kreise mit Pfeilen und beschrifte die Pfeile mit der Zahl, die den Wechsel auslöst. Erkläre damit, wie der Bastelbot auf die empfangenen Zahlen reagiert.
-2. Programmiere den Empfänger. Lasse den aktuellen Zustand zusätzlich als Pfeil auf der LED-Matrix anzeigen. Das hilft bei der Fehlersuche.
-3. Teste die Fernsteuerung in einem kleinen Parcours.
+1. Übertrage die Abbildung in dein Heft und notiere neben jedem Pfeil die Zahl, die den Zustandswechsel entlang des Pfeils auslöst. Verwende dazu eure Codierungstabelle.
+2. Erkläre mit Hilfe der Abbildung, wie der Bastelbot auf die empfangenen Zahlen reagiert. Was fällt dir auf, wenn du die Beschriftungen aller Pfeile vergleichst, die in denselben Zustand führen?
+3. Programmiere den Empfänger. Lasse den aktuellen Zustand zusätzlich als Pfeil auf der LED-Matrix anzeigen. Das hilft bei der Fehlersuche.
+4. Teste die Fernsteuerung in einem kleinen Parcours.
 
 <!-- Tabs für die Auswahl -->
 <div class="tab-group" data-group="programmierumgebung">
@@ -246,14 +274,6 @@ import radio
 radio.on()
 radio.config(group=1)
 
-# Hilfsfunktion: Leistung von -100 bis 100 für Motor M0 und M1
-def motoren(l0, l1):
-    pin_M_MODE.write_digital(1)
-    pin_M0_DIR.write_digital(0 if l0 >= 0 else 1)
-    pin_M1_DIR.write_digital(0 if l1 >= 0 else 1)
-    pin_M0_SPEED.write_analog(abs(l0) * 1023 // 100)
-    pin_M1_SPEED.write_analog(abs(l1) * 1023 // 100)
-
 zustand = 1   # Start im Zustand "Stopp"
 
 while True:
@@ -262,8 +282,18 @@ while True:
         zustand = int(nachricht)
 
     if zustand == 1:
-        motoren(0, 0)
+        # Stoppen
+        pin_M_MODE.write_digital(1)
+
+        pin_M0_DIR.write_digital(1)  # Motor M0 rückwärts
+        pin_M1_DIR.write_digital(1)  # Motor M1 rückwärts
+
+        pin_M0_SPEED.write_analog(0)  # Motor M0 Stopp (Geschwindigkeit 0)
+        pin_M1_SPEED.write_analog(0)  # Motor M1 Stopp (Geschwindigkeit 0)
+        
+        # Anzeige auf LED Matrix
         display.show(Image.NO)
+    
     # TODO: Zustände 2, 3 und 4 ergänzen
     # (passende Pfeile: Image.ARROW_W, Image.ARROW_E, Image.ARROW_N)
 
@@ -284,70 +314,5 @@ Funknachrichten können verloren gehen, z. B. wenn der Bastelbot zu weit weg ist
 1. Beschreibe, was passiert, wenn ausgerechnet die Stopp-Nachricht nicht ankommt.
 2. Entwickelt zwei Ideen, wie man dieses Problem lösen könnte. Überlegt dabei sowohl Änderungen am Sender als auch Änderungen am Empfänger.
 3. **Zusatz:** Setze eine deiner Ideen um.
-
-</div>
-
-## Geschwindigkeitssteuerung
-
-Bisher fährt der Bastelbot immer mit derselben Motorleistung. Nun soll die Leistung mit einem [Potentiometer](/physical-computing-calliope/bauteilkunde/sensoren-calliope/potentiometer?target="_blank") am Sender eingestellt werden. (Genau genommen wird nicht die Geschwindigkeit, sondern die Leistung der Motoren gesteuert. Wie schnell der Bastelbot dadurch tatsächlich fährt, hängt z. B. auch vom Untergrund ab.)
-
-Auch hier gilt: Der Wert wird nur geschickt, wenn er sich geändert hat.
-
-<div markdown="1" class="aufgabe">
-#### Vorbereitung: Werte des Potentiometers untersuchen
-
-1. Schließe das Potentiometer wie auf der [Bauteilseite](/physical-computing-calliope/bauteilkunde/sensoren-calliope/potentiometer?target="_blank") beschrieben an den Sender an und lasse seine analogen Werte über die serielle Schnittstelle ausgeben.
-2. Drehe nicht am Potentiometer und beobachte die Werte. Beschreibe, was dir auffällt, und erkläre, welches Problem dadurch entsteht, wenn der Wert „bei jeder Änderung“ gesendet wird.
-3. Teste mit der bisherigen Fernsteuerung, ab welcher Motorleistung sich der Bastelbot überhaupt bewegt.
-
-</div>
-
-<div markdown="1" class="aufgabe">
-#### Teil 1: Fernsteuerung mit einstellbarer Leistung
-
-Erweitere die Programme für Sender und Empfänger so, dass die Motorleistung mit dem Potentiometer eingestellt werden kann.
-
-1. **Umrechnen:** Der Analogwert liegt zwischen 0 und 1023. Finde eine Formel, die ihn in eine sinnvolle Motorleistung umrechnet. Berücksichtige dabei die Mindestleistung aus der Vorbereitung.
-2. **Nur bei echter Änderung senden:** Übertrage das Prinzip `alt`/`neu` aus dem Sender auf das Potentiometer. Sorge dafür, dass kleine Schwankungen nicht zum Senden führen.
-3. **Zwei Arten von Nachrichten:** Jetzt schickt der Sender Fahrbefehle *und* Leistungswerte. Beschreibe, welches Problem dadurch beim Empfänger entsteht, und erweitere euer Protokoll so, dass der Empfänger beide Arten von Nachrichten unterscheiden kann.
-4. **Empfänger:** Der Empfänger braucht eine zweite Variable `leistung`, die in allen Fahrmodi verwendet wird.
-
-<details class="details">
-<summary class="details__trigger details__title">Tipps zur Unterscheidung der Nachrichten</summary>
-<div class="details__content" markdown="1">
-
-- **Makecode:** Mit `Funk sende Wertepaar` kann jeder Zahl ein Name mitgegeben werden, z. B. `"befehl" = 2` oder `"leistung" = 60`. Der Empfänger prüft im Ereignis `wenn Wertepaar empfangen` zuerst den Namen.
-- **Open Roberta Lab und Python:** Man kann die Zahlenbereiche trennen. Die Befehle bleiben 1 bis 4, zur Leistung wird vor dem Senden 1000 addiert. Der Empfänger prüft, ob die Zahl größer als 1000 ist, und zieht in diesem Fall die 1000 wieder ab.
-
-</div>
-</details>
-
-</div>
-
-<div markdown="1" class="aufgabe">
-#### Teil 2 (Zusatz): Linienverfolgung mit ferngesteuerter Leistung
-
-Der Bastelbot folgt selbstständig einer Linie wie im Kapitel [Linienverfolgung](/physical-computing-calliope/projekte-calliope/bastelbot-calliope/bastelbot-linienverfolgung?target="_blank"). Die Motorleistung wird dabei aber vom Sender mit dem Potentiometer eingestellt.
-
-1. Ändere dein Programm zur Linienverfolgung so, dass alle Motorleistungen von einer Variable `leistung` abhängen. Überlege, wie die Leistungen für die Kurvenfahrt berechnet werden müssen, z. B. als halbe Leistung.
-2. Ergänze den Empfang der Leistung. Der Sender aus Teil 1 kann dafür unverändert bleiben.
-3. Findet heraus, mit welcher maximalen Leistung der Bastelbot den Parcours noch sicher schafft.
-
-*Hinweis: In Makecode läuft das Ereignis `wenn Wertepaar empfangen` neben dem Block `dauerhaft`. In Open Roberta Lab und Python muss der Empfang in jedem Durchlauf der Endlosschleife der Linienverfolgung abgefragt werden.*
-
-</div>
-
-## Kreative Erweiterungen
-
-<div markdown="1" class="aufgabe">
-#### Eigene Ideen umsetzen
-
-Wählt mindestens eine Erweiterung aus oder entwickelt eine eigene Idee:
-
-- **Rückwärtsgang:** Der Bastelbot kann auch rückwärts fahren, z. B. wenn der Sender geschüttelt wird oder ein Pin berührt wird.
-- **Neigungssteuerung:** Statt der Tasten wird der Lagesensor des Senders genutzt. Kippt man den Sender nach links, fährt der Bastelbot nach links usw.
-- **Hupe und Licht:** Auf Knopfdruck spielt der Bastelbot einen Ton ab oder schaltet die RGB-LED ein. Beim Rückwärtsfahren piept er wie ein Lkw.
-- **Rückmeldung an den Sender:** Der Bastelbot misst mit dem [Ultraschallsensor](/physical-computing-calliope/projekte-calliope/bastelbot-calliope/bastelbot-hindernisse-erkennen?target="_blank") den Abstand zu Hindernissen und schickt eine Warnung an den Sender, der daraufhin einen Ton ausgibt oder ein Symbol anzeigt. Nun sind beide Calliopes Sender *und* Empfänger.
-- **Wettbewerb:** Wer schafft den Slalom- oder Einparkparcours am schnellsten?
 
 </div>
