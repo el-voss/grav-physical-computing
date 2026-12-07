@@ -26,7 +26,7 @@ taxonomy:
 
 **Ziel:** Mit Hilfe eines zweiten Calliope soll der Bastelbot per Funk ferngesteuert werden. Zuerst wird er über die Tasten A und B gelenkt, danach wird zusätzlich seine Motorleistung mit einem Drehregler eingestellt.
 
-**Material pro Gruppe:** fertiger Bastelbot (ohne Sensoren genügt zunächst), ein zweiter Calliope mit Batteriepack als Sender, später ein [Potentiometer](/physical-computing-calliope/bauteilkunde/sensoren-calliope/potentiometer?target="_blank").
+**Material pro Gruppe:** fertiger Bastelbot, ein zweiter Calliope mit Batteriepack als Sender.
 
 <!-- TODO Bild: fernsteuerung-einfach-schematisch.png – Sender-Calliope (Tasten A/B, später Poti) --Funk--> Bastelbot als Empfänger -->
 
