@@ -20,7 +20,8 @@ taxonomy:
         - Zustände
     Niveau:
         - Fortgeschritten
-media_order: fernsteuerung-zustandsdiagramm.png
+media_order: 'fernsteuerung-zustandsdiagramm.png,fernsteuerung-einfach-schematisch.png'
+featured_image: fernsteuerung-einfach-schematisch.png
 ---
 
 [TOC]
