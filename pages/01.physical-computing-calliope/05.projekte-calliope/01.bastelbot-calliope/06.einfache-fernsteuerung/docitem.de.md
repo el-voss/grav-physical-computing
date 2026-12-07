@@ -20,7 +20,7 @@ taxonomy:
         - Zustände
     Niveau:
         - Fortgeschritten
-media_order: 'fernsteuerung-zustandsdiagramm.png,fernsteuerung-einfach-schematisch.png'
+media_order: 'fernsteuerung-zustandsdiagramm.png,fernsteuerung-einfach-schematisch.png,empfaenger-zustand-vorlage-mc.png,empfaenger-zustand-vorlage-orl.png,funk-empfaenger-mc.png,funk-sender-orl.png'
 featured_image: fernsteuerung-einfach-schematisch.png
 ---
 
@@ -30,7 +30,7 @@ featured_image: fernsteuerung-einfach-schematisch.png
 
 **Material pro Gruppe:** fertiger Bastelbot, ein zweiter Calliope mit Batteriepack als Sender.
 
-<!-- TODO Bild: fernsteuerung-einfach-schematisch.png – Sender-Calliope (Tasten A/B, später Poti) --Funk--> Bastelbot als Empfänger -->
+![fernsteuerung-einfach-schematisch](fernsteuerung-einfach-schematisch.png?lightbox=1024&resize=600&classes=caption "Schematische Darstellung der Kommunikation per Funk. Der Sender verschickt eine Nachricht; der Empfänger wartet auf die Nachricht und reagiert darauf.")
 
 ## Konzept: Sender und Empfänger
 
@@ -64,22 +64,38 @@ Für die Funkkommunikation werden immer drei Befehle benötigt:
 <!-- Inhalte für jede Programmierumgebung -->
 <div class="tab-content">
   <div class="makecode content-block" markdown="1">
-<!-- TODO Bild: funk-befehle-mc.png – Blöcke "setze Gruppe", "sende Zahl", "wenn Zahl empfangen", "sende Wertepaar", "wenn Wertepaar empfangen" -->
+Die Befehle müssen zuerst unter **Erweiterungen → Funk** geladen werden. Sie finden sich dann in der Kategorie **Funk**.
 
-Die Befehle finden sich in der Kategorie **Funk**:
+**Demo-Programm für den Sender:** Bei jedem Druck auf Taste A wird eine Zahl um 1 erhöht und verschickt.
 
-- `Funk setze Gruppe 1` gehört in den Block `beim Start`.
-- `Funk sende Zahl 0` verschickt eine Zahl.
-- `wenn Zahl empfangen (receivedNumber)` ist ein **Ereignis**: Der Inhalt wird immer dann ausgeführt, wenn eine Zahl ankommt. Die empfangene Zahl steht in der Variable `receivedNumber`.
-- Mit `Funk sende Wertepaar "name" = 0` und `wenn Wertepaar empfangen (name, value)` kann man zusätzlich zur Zahl einen Namen mitschicken. Das wird später noch wichtig.
+![funk-sender-mc](funk-sender-mc.png?lightbox=1024&resize=500&classes=caption "Demo-Programm für den Sender in Makecode: Beim Start wird die Funkgruppe gesetzt. Bei jedem Druck auf Taste A wird die Variable zahl um 1 erhöht, per Funk gesendet und zur Kontrolle angezeigt.")
+
+**Demo-Programm für den Empfänger:** Jede empfangene Zahl wird auf der LED-Matrix angezeigt.
+
+![funk-empfaenger-mc](funk-empfaenger-mc.png?lightbox=1024&resize=500&classes=caption "Demo-Programm für den Empfänger in Makecode: Beim Start wird dieselbe Funkgruppe gesetzt. Immer wenn eine Zahl empfangen wird, wird sie auf der LED-Matrix angezeigt.")
+
+Die verwendeten Blöcke im Überblick:
+
+- `setze Funkgruppe auf 1` gehört in den Block `beim Start`, bei Sender **und** Empfänger.
+- `sende Zahl __ über Funk` verschickt eine Zahl.
+- `wenn Datenpaket über Funk empfangen (empfangeneZahl)` ist ein **Ereignis**: Der Inhalt wird immer dann ausgeführt, wenn eine Zahl ankommt. Die empfangene Zahl steht in der Variable `empfangeneZahl`.
+- Mit `sende Wertepaar Name "__" und __ über Funk` und `wenn Datenpaket über Funk empfangen (name, wert)` kann man zusätzlich zur Zahl einen Namen mitschicken. Das wird später noch wichtig.
   </div>
   <div class="roberta content-block" markdown="1">
-<!-- TODO Bild: funk-befehle-orl.png – Blöcke "setze Funkkanal", "sende Nachricht Zahl", "empfange Nachricht Zahl" -->
+Die Befehle finden sich in der Kategorie **Nachrichten** (Expertenmodus).
 
-Die Befehle finden sich in der Kategorie **Aktion → Funk** (Expertenmodus):
+**Demo-Programm für den Sender:** Bei jedem Druck auf Taste A wird eine Zahl um 1 erhöht und verschickt.
 
-- `setze Funkkanal auf 1` legt die Funkgruppe fest.
-- `sende Nachricht ... Zahl` verschickt eine Zahl.
+![funk-sender-orl](funk-sender-orl.png?lightbox=1024&resize=500&classes=caption "Demo-Programm für den Sender in Open Roberta Lab: Zu Beginn wird der Funkkanal gesetzt. In der Endlosschleife wird geprüft, ob Taste A gedrückt ist. Dann wird die Variable zahl um 1 erhöht, gesendet und angezeigt. Anschließend wird gewartet, bis die Taste wieder losgelassen wurde, damit pro Tastendruck nur einmal gesendet wird.")
+
+**Demo-Programm für den Empfänger:** Jede empfangene Zahl wird auf der LED-Matrix angezeigt.
+
+![funk-empfaenger-orl](funk-empfaenger-orl.png?lightbox=1024&resize=500&classes=caption "Demo-Programm für den Empfänger in Open Roberta Lab: Zu Beginn wird derselbe Funkkanal gesetzt. In der Endlosschleife wird die empfangene Nachricht in einer Variable gespeichert und nur dann angezeigt, wenn sie nicht 0 ist.")
+
+Die verwendeten Blöcke im Überblick:
+
+- `setze Kanal auf 1` legt die Funkgruppe fest, bei Sender **und** Empfänger.
+- `sende Nachricht ...` verschickt eine Nachricht vom angegebenen Datentyp.
 - `empfange Nachricht Zahl` liefert die zuletzt empfangene Zahl. Ein Ereignis wie in Makecode gibt es nicht, daher muss der Empfang regelmäßig in der Endlosschleife abgefragt werden. **Achtung:** Ist keine Nachricht angekommen, liefert der Block den Wert 0. Die Zahl 0 sollte deshalb in eurem Protokoll nicht als Befehl verwendet werden.
   </div>
   <div class="python content-block" markdown="1">
@@ -259,11 +275,11 @@ Der Bastelbot braucht eine Variable `zustand`, in der er sich den zuletzt empfan
 <!-- Inhalte für jede Programmierumgebung -->
 <div class="tab-content">
   <div class="makecode content-block" markdown="1">
-<!-- TODO Bild: empfaenger-zustand-vorlage-mc.png -->
-Im Ereignis `wenn Zahl empfangen` wird nur die Variable `zustand` auf `receivedNumber` gesetzt. Das eigentliche Fahren passiert im Block `dauerhaft` mit einer Verzweigung, die den Wert von `zustand` prüft.
+![empfaenger-zustand-vorlage-mc](empfaenger-zustand-vorlage-mc.png?lightbox=1024&resize=700&classes=caption "Vorlage für den Empfänger in Makecode: Beim Empfang wird nur die Variable zustand gesetzt, im Block dauerhaft wird abhängig von zustand gefahren.")
+Im Ereignis `wenn Datenpaket über Funk empfangen` wird nur die Variable `zustand` auf `empfangeneZahl` gesetzt. Das eigentliche Fahren passiert im Block `dauerhaft` mit einer Verzweigung, die den Wert von `zustand` prüft. So wird das Ereignis schnell abgearbeitet und blockiert das Hauptprorgramm nur kurz.
   </div>
   <div class="roberta content-block" markdown="1">
-<!-- TODO Bild: empfaenger-zustand-vorlage-orl.png -->
+![empfaenger-zustand-vorlage-orl](empfaenger-zustand-vorlage-orl.png?lightbox=1024&resize=700&classes=caption "Vorlage für den Empfänger in Open Roberta Lab: In der Endlosschleife wird zuerst die Nachricht gelesen und bei Bedarf zustand gesetzt, danach wird abhängig von zustand gefahren.")
 In der Endlosschleife wird zuerst mit `empfange Nachricht Zahl` in eine Variable `nachricht` gelesen. Nur wenn `nachricht` ungleich 0 ist, wird `zustand` auf diesen Wert gesetzt. Danach folgt eine Verzweigung, die abhängig von `zustand` die Motoren einstellt.
   </div>
   <div class="python content-block" markdown="1">
