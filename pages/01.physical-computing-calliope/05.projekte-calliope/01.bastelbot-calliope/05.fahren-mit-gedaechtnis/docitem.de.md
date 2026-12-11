@@ -264,7 +264,6 @@ Das unten abgebildete Programm lässt ein Licht durch die mittlere Zeile der LED
 <div class="tab-content">
   <div class="makecode content-block" markdown="1">
 ![lauflicht-while-mc](lauflicht-while-mc.png?Lightbox=1024&resize=700&classes=caption "Lauflicht mit while-Schleife in Makecode: Beim Start wird x auf 0 gesetzt. Solange x kleiner 5 ist, wird die LED (x, 2) eingeschaltet, kurz gewartet, die LED wieder ausgeschaltet und x um 1 erhöht.")
-![lauflicht-while-mc](lauflicht-while-mc.png "lauflicht-while-mc")
   </div>
   <div class="roberta content-block" markdown="1">
 ![lauflicht-while-orl](lauflicht-while-orl.png?Lightbox=1024&resize=700&classes=caption "Lauflicht mit while-Schleife in Open Roberta Lab: Zu Beginn wird x auf 0 gesetzt. Solange x kleiner 5 ist, wird die LED (x, 2) eingeschaltet, kurz gewartet, die LED wieder ausgeschaltet und x um 1 erhöht.")
@@ -371,9 +370,9 @@ Soll ein Wert *abwärts* laufen, lässt man die Laufvariable trotzdem aufwärts 
 Den Block „für index von 0 bis 4“ findest du in der Kategorie „Schleifen“. Die Laufvariable `index` zählt vom Startwert 0 bis *einschließlich* zum Endwert hoch, immer in Einerschritten. Du kannst sie umbenennen und aus dem Schleifenkopf in den Schleifenkörper ziehen, um ihren Wert zu verwenden.
   </div>
   <div class="roberta content-block" markdown="1">
-![zaehlschleife-orl](zaehlschleife-orl.png?Lightbox=1024&resize=500&classes=caption "Die Zählschleife „zähle i von 0 solange Zähler < 5 mit Schrittweite 1“ in Open Roberta Lab.")
+![zaehlschleife-orl](zaehlschleife-orl.png?Lightbox=1024&resize=500&classes=caption "Die Zählschleife „zähle i von 0 solange Zähler kleiner 5 mit Schrittweite 1“ in Open Roberta Lab.")
 
-Den Block „zähle i von … solange Zähler < … mit Schrittweite …“ findest du in der Kategorie „Kontrolle“ (Erweiterte Ansicht). Die Laufvariable `i` beginnt beim Startwert und wird nach jedem Durchlauf um die Schrittweite erhöht, solange sie *kleiner als* der angegebene Wert ist. Das Vergleichszeichen `<` lässt sich nicht ändern. Zum Abwärtszählen berechnest du deshalb den gewünschten Wert aus der Laufvariable, z. B. `4 - i`.
+Den Block „zähle i von … solange Zähler < … mit Schrittweite …“ findest du in der Kategorie „Kontrolle“ (Erweiterte Ansicht). Die Laufvariable `i` beginnt beim Startwert und wird nach jedem Durchlauf um die Schrittweite erhöht, solange sie *kleiner als* der angegebene Wert ist. Das Vergleichszeichen "kleiner" lässt sich nicht ändern. Zum Abwärtszählen berechnest du deshalb den gewünschten Wert aus der Laufvariable, z. B. `4 - i`.
   </div>
   <div class="python content-block" markdown="1">
 
