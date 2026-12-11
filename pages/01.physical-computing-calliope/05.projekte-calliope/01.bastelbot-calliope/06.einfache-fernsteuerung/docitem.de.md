@@ -20,7 +20,7 @@ taxonomy:
         - Zustände
     Niveau:
         - Fortgeschritten
-media_order: 'fernsteuerung-zustandsdiagramm.png,fernsteuerung-einfach-schematisch.png,empfaenger-zustand-vorlage-mc.png,empfaenger-zustand-vorlage-orl.png,funk-empfaenger-mc.png,funk-sender-orl.png'
+media_order: 'fernsteuerung-zustandsdiagramm.png,fernsteuerung-einfach-schematisch.png,funk-empfaenger-mc.png,funk-sender-orl.png,funk-empfaenger-orl.png,funk-sender-mc.png,empfaenger-zustand-vorlage-mc.png,empfaenger-zustand-vorlage-orl.png'
 featured_image: fernsteuerung-einfach-schematisch.png
 ---
 
