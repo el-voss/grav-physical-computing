@@ -333,3 +333,75 @@ Funknachrichten können verloren gehen, z. B. wenn der Bastelbot zu weit weg ist
 3. **Zusatz:** Setze eine deiner Ideen um.
 
 </div>
+
+## Geschwindigkeitssteuerung
+
+Bisher fährt der Bastelbot immer mit derselben Motorleistung. Nun soll die Leistung mit einem [Potentiometer](/physical-computing-calliope/bauteilkunde/sensoren-calliope/potentiometer?target="_blank") am Sender eingestellt werden. (Genau genommen wird nicht die Geschwindigkeit, sondern die Leistung der Motoren gesteuert. Wie schnell der Bastelbot dadurch tatsächlich fährt, hängt z. B. auch vom Untergrund ab.)
+
+Auch hier gilt: Der Wert wird nur geschickt, wenn er sich geändert hat.
+
+<div markdown="1" class="aufgabe">
+#### Vorbereitung: Werte des Potentiometers untersuchen
+
+1. Schließe das Potentiometer wie auf der [Bauteilseite](/physical-computing-calliope/bauteilkunde/sensoren-calliope/potentiometer?target="_blank") beschrieben an den Sender an und lasse seine analogen Werte über die serielle Schnittstelle ausgeben.
+2. Drehe nicht am Potentiometer und beobachte die Werte. Beschreibe, was dir auffällt, und erkläre, welches Problem dadurch entsteht, wenn der Wert „bei jeder Änderung“ gesendet wird.
+3. Teste mit der bisherigen Fernsteuerung, ab welcher Motorleistung sich der Bastelbot überhaupt bewegt.
+
+</div>
+
+<div markdown="1" class="aufgabe">
+#### Teil 1: Fernsteuerung mit einstellbarer Leistung
+
+Erweitere die Programme für Sender und Empfänger so, dass die Motorleistung mit dem Potentiometer eingestellt werden kann.
+
+1. **Umrechnen:** Der Analogwert liegt zwischen 0 und 1023. Finde eine Formel, die ihn in eine sinnvolle Motorleistung umrechnet. Berücksichtige dabei die Mindestleistung aus der Vorbereitung.
+2. **Nur bei echter Änderung senden:** Übertrage das Prinzip `alt`/`neu` aus dem Sender auf das Potentiometer. Sorge dafür, dass kleine Schwankungen nicht zum Senden führen.
+3. **Zwei Arten von Nachrichten:** Jetzt schickt der Sender Fahrbefehle *und* Leistungswerte. Beschreibe, welches Problem dadurch beim Empfänger entsteht, und erweitere euer Protokoll so, dass der Empfänger beide Arten von Nachrichten unterscheiden kann.
+4. **Empfänger:** Der Empfänger braucht eine zweite Variable `leistung`, die in allen Fahrmodi verwendet wird.
+
+<details class="details">
+<summary class="details__trigger details__title">Tipp zur echten Änderung</summary>
+<div class="details__content" markdown="1">
+
+Eine echte Änderung liegt vor, wenn der aktuelle Potentiometerwert um mehr als z. B. 20 von dem alten Potentiometerwert abweicht. Mathematisch ist der Abstand zwischen zwei Werten $x$ und $y$: $| x - y|$. Die senkrechten Striche stehen für die Betragsfunktion, die ggf. ein Minus entfernt.
+
+</div>
+</details>
+<details class="details">
+<summary class="details__trigger details__title">Tipps zur Unterscheidung der Nachrichten</summary>
+<div class="details__content" markdown="1">
+
+- **Makecode:** Mit `Funk sende Wertepaar` kann jeder Zahl ein Name mitgegeben werden, z. B. `"befehl" = 2` oder `"leistung" = 60`. Der Empfänger prüft im Ereignis `wenn Wertepaar empfangen` zuerst den Namen.
+- **Open Roberta Lab und Python:** Man kann die Zahlenbereiche trennen. Für die Fahrmodi werden weiterhin die Zahlen 1 bis 4 übertragen. Für die Fahrleistung wird vom Sender die Zahl 1000 addiert. Der Empfänger prüft, ob die Zahl größer als 1000 ist. Wenn das so ist, weiß der Empfänger, dass es sich um die Fahrleistung und nicht um den Fahrmodus handelt. In diesem Fall zieht der Empfänger die 1000 wieder ab, um die Fahrleistung zu erhalten.
+
+</div>
+</details>
+
+</div>
+
+<div markdown="1" class="aufgabe">
+#### Teil 2 (Zusatz): Linienverfolgung mit ferngesteuerter Leistung
+
+Der Bastelbot folgt selbstständig einer Linie wie im Kapitel [Linienverfolgung](/physical-computing-calliope/projekte-calliope/bastelbot-calliope/bastelbot-linienverfolgung?target="_blank"). Die Motorleistung wird dabei aber vom Sender mit dem Potentiometer eingestellt.
+
+1. Ändere dein Programm zur Linienverfolgung so, dass alle Motorleistungen von einer Variable `leistung` abhängen. Überlege, wie die Leistungen für die Kurvenfahrt berechnet werden müssen, z. B. als halbe Leistung.
+2. Ergänze den Empfang der Leistung. Der Sender aus Teil 1 kann dafür unverändert bleiben.
+3. Findet heraus, mit welcher maximalen Leistung der Bastelbot den Parcours noch sicher schafft.
+
+*Hinweis: In Makecode läuft das Ereignis `wenn Wertepaar empfangen` neben dem Block `dauerhaft`. In Open Roberta Lab und Python muss der Empfang in jedem Durchlauf der Endlosschleife der Linienverfolgung abgefragt werden.*
+
+</div>
+
+## Kreative Erweiterungen
+
+<div markdown="1" class="aufgabe">
+#### Eigene Ideen umsetzen
+
+Wählt mindestens eine Erweiterung aus oder entwickelt eine eigene Idee:
+
+- **Rückwärtsgang:** Der Bastelbot kann auch rückwärts fahren, z. B. wenn der Sender geschüttelt wird oder ein Pin berührt wird.
+- **Neigungssteuerung:** Statt der Tasten wird der Lagesensor des Senders genutzt. Kippt man den Sender nach links, fährt der Bastelbot nach links usw.
+- **Hupe und Licht:** Auf Knopfdruck spielt der Bastelbot einen Ton ab oder schaltet die RGB-LED ein. Beim Rückwärtsfahren piept er wie ein Lkw.
+- **Rückmeldung an den Sender:** Der Bastelbot misst mit dem [Ultraschallsensor](/physical-computing-calliope/projekte-calliope/bastelbot-calliope/bastelbot-hindernisse-erkennen?target="_blank") den Abstand zu Hindernissen und schickt eine Warnung an den Sender, der daraufhin einen Ton ausgibt oder ein Symbol anzeigt. Nun sind beide Calliopes Sender *und* Empfänger.
+
+</div>
