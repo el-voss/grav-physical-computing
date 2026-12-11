@@ -263,10 +263,11 @@ Das unten abgebildete Programm lässt ein Licht durch die mittlere Zeile der LED
 <!-- Inhalte für jede Programmierumgebung -->
 <div class="tab-content">
   <div class="makecode content-block" markdown="1">
-![lauflicht-while-mc](lauflicht-while-mc.png?Lightbox=1024&resize=700&classes=caption "Lauflicht mit while-Schleife in Makecode: Beim Start wird x auf 0 gesetzt. Solange x < 5 ist, wird die LED (x, 2) eingeschaltet, kurz gewartet, die LED wieder ausgeschaltet und x um 1 erhöht.")
+![lauflicht-while-mc](lauflicht-while-mc.png?Lightbox=1024&resize=700&classes=caption "Lauflicht mit while-Schleife in Makecode: Beim Start wird x auf 0 gesetzt. Solange x kleiner 5 ist, wird die LED (x, 2) eingeschaltet, kurz gewartet, die LED wieder ausgeschaltet und x um 1 erhöht.")
+![lauflicht-while-mc](lauflicht-while-mc.png "lauflicht-while-mc")
   </div>
   <div class="roberta content-block" markdown="1">
-![lauflicht-while-orl](lauflicht-while-orl.png?Lightbox=1024&resize=700&classes=caption "Lauflicht mit while-Schleife in Open Roberta Lab: Zu Beginn wird x auf 0 gesetzt. Solange x < 5 ist, wird die LED (x, 2) eingeschaltet, kurz gewartet, die LED wieder ausgeschaltet und x um 1 erhöht.")
+![lauflicht-while-orl](lauflicht-while-orl.png?Lightbox=1024&resize=700&classes=caption "Lauflicht mit while-Schleife in Open Roberta Lab: Zu Beginn wird x auf 0 gesetzt. Solange x kleiner 5 ist, wird die LED (x, 2) eingeschaltet, kurz gewartet, die LED wieder ausgeschaltet und x um 1 erhöht.")
   </div>
   <div class="python content-block" markdown="1">
 
@@ -321,7 +322,7 @@ Weil man solche Schleifen sehr häufig braucht, gibt es dafür eine eigene Schle
 ![lauflicht-for-mc](lauflicht-for-mc.png?Lightbox=1024&resize=700&classes=caption "Lauflicht mit Zählschleife in Makecode: Der Block „für index von 0 bis 4“ zählt die Laufvariable index von 0 bis einschließlich 4 hoch und schaltet jeweils die LED (index, 2) kurz ein.")
   </div>
   <div class="roberta content-block" markdown="1">
-![lauflicht-for-orl](lauflicht-for-orl.png?Lightbox=1024&resize=700&classes=caption "Lauflicht mit Zählschleife in Open Roberta Lab: Der Block „zähle i von 0 solange Zähler < 5 mit Schrittweite 1“ zählt die Laufvariable i von 0 bis 4 hoch und schaltet jeweils die LED (i, 2) kurz ein.")
+![lauflicht-for-orl](lauflicht-for-orl.png?Lightbox=1024&resize=700&classes=caption "Lauflicht mit Zählschleife in Open Roberta Lab: Der Block „zähle i von 0 solange Zähler kleiner 5 mit Schrittweite 1“ zählt die Laufvariable i von 0 bis 4 hoch und schaltet jeweils die LED (i, 2) kurz ein.")
   </div>
   <div class="python content-block" markdown="1">
 
