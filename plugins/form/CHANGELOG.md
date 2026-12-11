@@ -1,3 +1,23 @@
+# v9.2.16
+## 12/10/2026
+
+1. [](#bugfix)
+    * A form upload no longer replaces a file that is already in its destination folder, such as the page's own images or an earlier visitor's upload. A name that is taken now always gets the date prefix that `avoid_overwriting: true` used to add, so `avoid_overwriting` no longer has any effect
+
+# v9.2.15
+## 12/09/2026
+
+1. [](#bugfix)
+    * A `conditional` field's condition is now also checked when the form is submitted. Fields inside a conditional that is false are skipped by validation and left out of the submitted data, so a required field the visitor was never shown no longer blocks the form, and a value posted for it by hand never reaches the process actions. A condition that reads the query string (`uri.query`) is false on submit, because the form posts without it [#668](https://github.com/getgrav/grav-plugin-form/issues/668)
+
+# v9.2.14
+## 12/08/2026
+
+1. [](#new)
+    * New `message_position` option (`top`, `before_buttons` or `bottom`) sets where a form's status message appears, per form or as a plugin default. The default stays `top` [#667](https://github.com/getgrav/grav-plugin-form/issues/667)
+1. [](#improved)
+    * A form's status message now sits in an always-present `aria-live` region, and after a submit (normal or `xhr_submit`) it is focused and scrolled into view, so screen readers read it out and it isn't missed above a long form [#667](https://github.com/getgrav/grav-plugin-form/issues/667)
+
 # v9.2.13
 ## 12/05/2026
 
