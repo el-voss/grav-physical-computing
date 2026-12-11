@@ -10,9 +10,12 @@ taxonomy:
         - Python
     Inhalte:
         - Variablen
+        - Zählschleife
+        - 'Lokale Variablen'
+        - 'Globale Variablen'
     Niveau:
         - Fortgeschritten
-media_order: 'countdown-orl.png,countdown-mc.png,variablen-mc.png,variablen-orl.png,debugging-countdown-mc.png,debugging-countdown-orl.png,spirale-schematisch.png,zebrastreifen-schematisch.png'
+media_order: 'countdown-orl.png,countdown-mc.png,variablen-mc.png,variablen-orl.png,debugging-countdown-mc.png,debugging-countdown-orl.png,spirale-schematisch.png,zebrastreifen-schematisch.png,lauflicht-while-mc.png,lauflicht-while-orl.png,lauflicht-for-mc.png,lauflicht-for-orl.png,zaehlschleife-mc.png,zaehlschleife-orl.png,blinker-schematisch.png,pfeil-schematisch.png,led-matrix-koordinaten.png'
 featured_image: zebrastreifen-schematisch.png
 ---
 
