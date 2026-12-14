@@ -180,10 +180,10 @@ Das folgende Programm soll einen Countdown von 10 bis 0 anzeigen. Leider veränd
 <!-- Inhalte für jede Programmierumgebung -->
 <div class="tab-content">
   <div class="makecode content-block" markdown="1">
-![debugging-countdown-mc](debugging-countdown-mc.png?Lightbox=1024&resize=700&classes=caption "Fehlerversion des Countdown-Programms in Makecode: Innerhalb der Schleife wird die Variable immer wieder auf 10 gesetzt statt verkleinert.")
+![debugging-countdown-mc](debugging-countdown-mc.png?Lightbox=1024&resize=700&classes=caption "Fehlerversion des Countdown-Programms in Makecode.")
   </div>
   <div class="roberta content-block" markdown="1">
-![debugging-countdown-orl](debugging-countdown-orl.png?Lightbox=1024&resize=700&classes=caption "Fehlerversion des Countdown-Programms in Open Roberta Lab: Innerhalb der Schleife wird die Variable immer wieder auf 10 gesetzt statt verkleinert.")
+![debugging-countdown-orl](debugging-countdown-orl.png?Lightbox=1024&resize=700&classes=caption "Fehlerversion des Countdown-Programms in Open Roberta Lab.")
   </div>
   <div class="python content-block" markdown="1">
 
