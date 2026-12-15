@@ -5,23 +5,21 @@ image_width: 300
 image_height: 400
 taxonomy:
     Entwicklungsumgebung:
-        - Makecode
         - OpenRoberta
+        - Makecode
         - Python
     Inhalte:
         - Funktionen
         - 'Funktionen zum Fahren'
     Niveau:
         - Fortgeschritten
-media_order: 'funktion-drehung-links.png,funktion-drehung-rechts.png,funktion-fahre.png,funktion-motor-leistung.png,funktion-motor-stop.png,orl-funktion-geradeaus.png,orl-funktion-linksherum.png,orl-funktion-rechtsherum.png,funktion-struktogramm.png'
+media_order: 'funktion-drehung-links.png,funktion-drehung-rechts.png,funktion-fahre.png,funktion-motor-leistung.png,funktion-motor-stop.png,orl-funktion-geradeaus.png,orl-funktion-linksherum.png,orl-funktion-rechtsherum.png,funktion-struktogramm.png,zsfg-funktion-orl.png,zsfg-funktion-mc.png'
 featured_image: funktion-struktogramm.png
 ---
 
 [TOC]
 
 ## Funktionen
-
-
 
 
 <div markdown="1" class="aufgabe">
@@ -81,6 +79,63 @@ def fahre(geschwindigkeitLinks, geschwindigkeitRechts): # geschwindigkeit jeweil
 </div>
 </div>
 </div>
+
+
+<details class="details">
+<summary class="details__trigger details__title">Zusammenfassung: Funktionen</summary>
+<div class="details__content" markdown="1">
+<div class="notices green" markdown="1">
+#### Funktionen
+
+Eine **Funktion** ist ein benannter Programmteil, der eine Aufgabe erledigt und über seinen Namen im Programm aufgerufen werden kann. Statt denselben Programmteil mehrfach zu notieren, definiert man ihn einmal als Funktion und ruft ihn anschließend beliebig oft auf.
+
+Funktionen können **Parameter** besitzen. Das sind Werte, die beim Aufruf an die Funktion übergeben werden und die ihr Verhalten steuern. Wir erstellen im Folgenden eine Funktion `fahre` mit den zwei Parametern `leistungLinks` und `leistungRechts`: Je nachdem, welche Werte man beim Aufruf übergibt, fährt der Roboter vorwärts, rückwärts oder dreht sich auf der Stelle.
+
+<!-- Tabs für die Auswahl -->
+<div class="tab-group" data-group="programmierumgebung">
+<div class="tabs">
+  <button class="tab-button" data-umgebung="makecode">Makecode</button>
+  <button class="tab-button" data-umgebung="roberta">Open Roberta Lab</button>
+  <button class="tab-button" data-umgebung="python">Python</button>
+</div>
+
+<!-- Inhalte für jede Programmierumgebung -->
+<div class="tab-content">
+  <div class="makecode content-block" markdown="1">
+In Makecode findest du Funktionen in der Kategorie **Funktionen**. Über den Knopf **"Erstelle eine Funktion..."** legst du eine Funktion `fahre` mit den zwei Zahl-Parametern `leistungLinks` und `leistungRechts` an. Die Parameter erscheinen dann als ovale Blöcke im Definitionsblock. In der Funktionsdefinition steuerst du die Motoren mit den Motor-Blöcken aus der Kategorie **Motoren** an und setzt statt fester Werte die ovalen Parameter-Blöcke ein.
+
+![zsfg-funktion-mc](zsfg-funktion-mc.png?lightbox=500&resize=500&classes=caption "Funktion fahre mit zwei Parametern in Makecode.")
+
+Aufgerufen wird die Funktion über den zugehörigen **Aufruf-Block** mit demselben Namen. Dort gibst du für beide Parameter Werte an, z. B. 50 und 50 für das Vorwärtsfahren mit halber Leistung oder 0 und 50 für eine Drehung.
+  </div>
+  <div class="roberta content-block" markdown="1">
+In Open Roberta Lab findest du Funktionen in der Kategorie **Funktionen**. Mit dem Block `mache etwas` legst du einen Funktionsbaustein `fahre` mit den zwei Parametern (auf das `+` klicken) `leistungLinks` und `leistungRechts` an. Die Parameter kannst du im Baustein wie normale Variablen benutzen: In der Funktionsdefinition steuerst du die Motoren mit den Blöcken aus **Aktion → Bewegen** an und setzt statt fester Werte die Eingaben ein.
+
+![zsfg-funktion-orl](zsfg-funktion-orl.png?lightbox=500&resize=500&classes=caption "Funktion fahre mit zwei Eingaben in Open Roberta Lab.")
+
+Aufgerufen wird die Funktion über den neu erstellten Block, der bei den Funktionen erscheint. Dort gibst du für beide Eingaben Werte an, z. B. 50 und 50 für das Vorwärtsfahren mit halber Leistung oder 0 und 50 für eine Drehung.
+  </div>
+  <div class="python content-block" markdown="1">
+In Python definierst du eine Funktion mit dem Schlüsselwort `def`, gefolgt von Name, Parametern in Klammern und einem Doppelpunkt. Der eingerückte Block darunter ist der Funktionskörper. Der Aufruf erfolgt über den Namen mit den Werten für die Parameter in Klammern.
+
+```python
+def fahre(leistungLinks, leistungRechts):
+    # lässt beide Motoren mit den angegebenen Leistungen laufen
+    ...
+
+# Aufrufe mit verschiedenen Werten:
+fahre(50, 50)   # vorwärts mit halber Leistung
+fahre(0, 50)    # drehen
+```
+
+Die Namen `leistungLinks` und `leistungRechts` gelten nur innerhalb der Funktion. Beim Aufruf werden die übergebenen Werte diesen Parametern zugewiesen.
+  </div>
+</div>
+</div>
+</div>
+</div>
+</details>
+
 
 
 ### Detailanalyse des Fahrverhaltens
